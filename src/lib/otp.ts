@@ -6,6 +6,10 @@ export interface OtpRecord {
     timestamp: number;
 }
 
+export function getOtpSecret(): string | null {
+    return process.env.OTP_SIGNING_SECRET?.trim() || process.env.SUPABASE_SERVICE_ROLE_KEY?.trim() || null;
+}
+
 function safeEqual(left: string, right: string): boolean {
     const leftBuffer = Buffer.from(left, 'base64url');
     const rightBuffer = Buffer.from(right, 'base64url');

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { AnthropicError, generateText, isChatMessages } from '@/lib/anthropic';
+import { AIError, executeAICompletion, isChatMessages } from '@/lib/ai-provider';
 import { rateLimit, rateLimitUnavailable, tooManyRequests } from '@/lib/rate-limit';
 
 const SYSTEM_PROMPT = `You are the public One Affinity recruitment assistant.
@@ -24,10 +24,15 @@ export async function POST(request: NextRequest) {
     }
 
     try {
-        const reply = await generateText(SYSTEM_PROMPT, [...chatHistory, { role: 'user', content: message.trim() }], 400);
-        return NextResponse.json({ reply });
+        const result = await executeAICompletion({
+            system: SYSTEM_PROMPT,
+            messages: [...chatHistory, { role: 'user', content: message.trim() }],
+            maxTokens: 400,
+            temperature: 0.7,
+        });
+        return NextResponse.json({ reply: result.content });
     } catch (error) {
-        const failure = error instanceof AnthropicError ? error : new AnthropicError(502);
+        const failure = error instanceof AIError ? error : new AIError(502);
         return NextResponse.json({ error: failure.message }, { status: failure.status });
     }
 }

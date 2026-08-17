@@ -8,6 +8,7 @@ import { POST as generateFollowup } from '@/app/api/generate-followup/route';
 import { POST as sendOtp } from '@/app/api/send-otp/route';
 import { POST as signup } from '@/app/api/signup/route';
 import { createOtpHash, createOtpToken } from '@/lib/otp';
+import { CANONICAL_SOP_TEXT } from '@/lib/sop-content';
 
 jest.mock('@/lib/supabase/server', () => ({ createClient: jest.fn() }));
 
@@ -41,11 +42,13 @@ function allowRateLimit(allowed = true, remaining = 9, retryAfter = 0) {
     } as Response);
 }
 
-function anthropicReply(text: string) {
+function aiReply(text: string) {
     allowRateLimit();
     mockFetch.mockResolvedValueOnce({
         ok: true,
-        json: async () => ({ content: [{ type: 'text', text }] }),
+        json: async () => ({
+            choices: [{ message: { content: text } }],
+        }),
     } as Response);
 }
 
@@ -78,14 +81,13 @@ const followups = {
 beforeEach(() => {
     process.env = {
         ...originalEnv,
-        ANTHROPIC_API_KEY: 'test-anthropic-key',
-        ANTHROPIC_MODEL: 'test-model',
-        APPROVED_SOP_CONTEXT: 'Approved staging SOP: escalate unanswered questions.',
+        GROQ_API_KEY: 'test-groq-key',
+        GROQ_MODEL: 'openai/gpt-oss-120b',
         NEXT_PUBLIC_SUPABASE_URL: 'https://staging-project.supabase.co',
         SUPABASE_SERVICE_ROLE_KEY: 'test-service-key',
     };
     mockFetch.mockReset();
-    global.fetch = mockFetch as typeof fetch;
+    global.fetch = mockFetch as unknown as typeof fetch;
     mockCreateClient.mockReset();
     authenticate();
 });
@@ -97,7 +99,7 @@ afterAll(() => {
 
 describe('AI routes', () => {
     it('returns a landing-chat reply for a valid public request', async () => {
-        anthropicReply('Please contact our recruitment team for company-specific details.');
+        aiReply('Please contact our recruitment team for company-specific details.');
 
         const response = await landingChat(request({ message: 'How do I apply?', history: [] }));
 
@@ -115,8 +117,10 @@ describe('AI routes', () => {
         expect(mockFetch).toHaveBeenCalledTimes(1);
     });
 
-    it('handles missing Anthropic configuration', async () => {
-        delete process.env.ANTHROPIC_API_KEY;
+    it('handles missing AI configuration', async () => {
+        delete process.env.GROQ_API_KEY;
+        delete process.env.CEREBRAS_API_KEY;
+        delete process.env.OPENROUTER_API_KEY;
         allowRateLimit();
 
         const response = await landingChat(request({ message: 'Hello', history: [] }));
@@ -125,9 +129,9 @@ describe('AI routes', () => {
         await expect(response.json()).resolves.toEqual({ error: 'AI service is not configured.' });
     });
 
-    it('handles an Anthropic failure without exposing upstream details', async () => {
+    it('handles an upstream AI failure without exposing details', async () => {
         allowRateLimit();
-        mockFetch.mockResolvedValueOnce({ ok: false, status: 529 } as Response);
+        mockFetch.mockResolvedValueOnce({ ok: false, status: 500 } as Response);
 
         const response = await landingChat(request({ message: 'Hello', history: [] }));
 
@@ -151,7 +155,7 @@ describe('AI routes', () => {
             }
             return {
                 ok: true,
-                json: async () => ({ content: [{ type: 'text', text: 'Reply' }] }),
+                json: async () => ({ choices: [{ message: { content: 'Reply' } }] }),
             } as Response;
         });
         const ip = '198.51.100.240';
@@ -162,7 +166,7 @@ describe('AI routes', () => {
 
         expect((await landingChat(request({ message: 'Hello', history: [] }, ip))).status).toBe(429);
         expect(mockFetch.mock.calls.filter(([url]) => String(url).includes('/rest/v1/rpc/consume_rate_limit'))).toHaveLength(11);
-        expect(mockFetch.mock.calls.filter(([url]) => String(url).includes('api.anthropic.com'))).toHaveLength(10);
+        expect(mockFetch.mock.calls.filter(([url]) => String(url).includes('api.groq.com'))).toHaveLength(10);
     });
 
     it('requires authentication for SOP chat', async () => {
@@ -182,28 +186,20 @@ describe('AI routes', () => {
         expect(mockFetch).toHaveBeenCalledTimes(1);
     });
 
-    it('requires server-approved SOP context', async () => {
-        delete process.env.APPROVED_SOP_CONTEXT;
-        allowRateLimit();
-
-        const response = await sopChat(request({ messages: [{ role: 'user', content: 'What is approved?' }] }));
-
-        expect(response.status).toBe(503);
-        expect(mockFetch).toHaveBeenCalledTimes(1);
-    });
-
-    it('uses only server-approved SOP context', async () => {
-        anthropicReply('The approved context says to escalate unanswered questions.');
+    it('uses canonical server-side SOP grounding', async () => {
+        aiReply('The approved SOP requires response within 24 hours.');
 
         const response = await sopChat(request({
             sopContext: 'Browser-supplied invented company policy.',
-            messages: [{ role: 'user', content: 'What if the answer is missing?' }],
+            messages: [{ role: 'user', content: 'What is the lead response time?' }],
         }));
 
         expect(response.status).toBe(200);
-        const upstream = requestBodyFor('api.anthropic.com');
-        expect(upstream.system).toContain(process.env.APPROVED_SOP_CONTEXT);
-        expect(upstream.system).not.toContain('Browser-supplied invented company policy.');
+        const upstream = requestBodyFor('api.groq.com');
+        const systemMessage = upstream.messages.find((m: { role: string }) => m.role === 'system')?.content;
+        expect(systemMessage).toContain('1. Client Onboarding');
+        expect(systemMessage).toContain('Service Level Timelines');
+        expect(systemMessage).not.toContain('Browser-supplied invented company policy.');
     });
 
     it('requires authentication for follow-up generation', async () => {
@@ -224,7 +220,7 @@ describe('AI routes', () => {
     });
 
     it('returns three follow-ups without sending supplied PII or notes upstream', async () => {
-        anthropicReply(JSON.stringify(followups));
+        aiReply(JSON.stringify(followups));
 
         const response = await generateFollowup(request({
             ...financialContext,
@@ -235,7 +231,7 @@ describe('AI routes', () => {
 
         expect(response.status).toBe(200);
         await expect(response.json()).resolves.toEqual(followups);
-        const upstream = JSON.stringify(requestBodyFor('api.anthropic.com'));
+        const upstream = JSON.stringify(requestBodyFor('api.groq.com'));
         expect(upstream).not.toContain('Private Test Person');
         expect(upstream).not.toContain('+65 8000 0000');
         expect(upstream).not.toContain('S1234567A');

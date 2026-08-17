@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { AnthropicError, generateText } from '@/lib/anthropic';
+import { AIError, executeAICompletion } from '@/lib/ai-provider';
 import { rateLimit, rateLimitUnavailable, tooManyRequests } from '@/lib/rate-limit';
 import { createClient } from '@/lib/supabase/server';
 
@@ -21,7 +21,13 @@ type FollowUp = { tone: typeof TONES[number]; message: string };
 
 function parseMessages(text: string): FollowUp[] | null {
     try {
-        const value = JSON.parse(text) as { messages?: unknown };
+        // Try parsing JSON directly
+        let jsonStr = text.trim();
+        // Handle potential markdown code fence wrapping ```json ... ```
+        if (jsonStr.startsWith('```')) {
+            jsonStr = jsonStr.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '');
+        }
+        const value = JSON.parse(jsonStr) as { messages?: unknown };
         if (!Array.isArray(value.messages) || value.messages.length !== TONES.length) return null;
         if (!value.messages.every((item, index) =>
             item
@@ -69,12 +75,22 @@ export async function POST(request: NextRequest) {
     const system = `Generate exactly three short follow-up messages for a financial consultant. Use only the supplied app-calculated values. Do not recalculate, infer missing facts, recommend products, or add new financial advice. Do not request or include names, phone numbers, NRIC, or other personal data. Return valid JSON only in this exact shape and tone order: {"messages":[{"tone":"FRIENDLY CHECK-IN","message":"..."},{"tone":"ACTION-ORIENTED","message":"..."},{"tone":"VALUE REMINDER","message":"..."}]}`;
 
     try {
-        const text = await generateText(system, [{ role: 'user', content: JSON.stringify(financialContext) }], 700);
-        const messages = parseMessages(text);
-        if (!messages) throw new AnthropicError(502);
+        const result = await executeAICompletion({
+            system,
+            messages: [{ role: 'user', content: JSON.stringify(financialContext) }],
+            maxTokens: 700,
+            temperature: 0.7,
+            jsonMode: true,
+        });
+
+        const messages = parseMessages(result.content);
+        if (!messages) {
+            console.warn('[Follow-Up] Model returned unparsable JSON:', result.content);
+            throw new AIError(502);
+        }
         return NextResponse.json({ messages });
     } catch (error) {
-        const failure = error instanceof AnthropicError ? error : new AnthropicError(502);
+        const failure = error instanceof AIError ? error : new AIError(502);
         return NextResponse.json({ error: failure.message }, { status: failure.status });
     }
 }

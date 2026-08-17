@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { randomInt } from 'node:crypto';
 import { rateLimit, rateLimitUnavailable, tooManyRequests } from '@/lib/rate-limit';
-import { createOtpHash, createOtpToken, otpMatches, readOtpToken } from '@/lib/otp';
+import { createOtpHash, createOtpToken, getOtpSecret, otpMatches, readOtpToken } from '@/lib/otp';
 
 const OTP_COOKIE = 'affinity-otp';
 const OTP_MAX_AGE = 3600;
@@ -30,13 +30,15 @@ export async function POST(request: NextRequest) {
 
     const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
     const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-    if (!serviceRoleKey || !supabaseUrl) {
+    const otpSecret = getOtpSecret();
+
+    if (!serviceRoleKey || !supabaseUrl || !otpSecret) {
         return NextResponse.json({ error: 'Server config error' }, { status: 500 });
     }
 
     if (otp) {
         // Verify the signed cookie so the flow works across serverless instances.
-        const record = readOtpToken(request.cookies.get(OTP_COOKIE)?.value ?? '', serviceRoleKey);
+        const record = readOtpToken(request.cookies.get(OTP_COOKIE)?.value ?? '', otpSecret);
         if (!record || record.email !== email) {
             return NextResponse.json({ error: 'No OTP sent. Please request a new code.' }, { status: 400 });
         }
@@ -45,7 +47,7 @@ export async function POST(request: NextRequest) {
             response.cookies.delete(OTP_COOKIE);
             return response;
         }
-        if (!otpMatches(record, otp, serviceRoleKey)) {
+        if (!otpMatches(record, otp, otpSecret)) {
             return NextResponse.json({ error: 'Invalid code. Please try again.' }, { status: 400 });
         }
 
@@ -92,7 +94,7 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ error: 'Server config error' }, { status: 500 });
     }
     const code = randomInt(100000, 1000000).toString();
-    const otpToken = createOtpToken({ email, codeHash: createOtpHash(email, code, serviceRoleKey), timestamp: Date.now() }, serviceRoleKey);
+    const otpToken = createOtpToken({ email, codeHash: createOtpHash(email, code, otpSecret), timestamp: Date.now() }, otpSecret);
 
     // Send via Brevo
     const html = `<!DOCTYPE html>

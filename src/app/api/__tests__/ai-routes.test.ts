@@ -107,6 +107,11 @@ describe('AI routes', () => {
         await expect(response.json()).resolves.toEqual({
             reply: 'Please contact our recruitment team for company-specific details.',
         });
+        const upstream = requestBodyFor('api.groq.com');
+        const systemMessage = upstream.messages.find((m: { role: string }) => m.role === 'system')?.content;
+        expect(systemMessage).toContain('ONE AFFINITY — ADVISOR RECRUITMENT & PLATFORM INFORMATION');
+        expect(systemMessage).toContain('Apply Now');
+        expect(systemMessage).toContain('No Stock/Investment Tips');
     });
 
     it('rejects an invalid landing-chat request', async () => {
@@ -186,8 +191,8 @@ describe('AI routes', () => {
         expect(mockFetch).toHaveBeenCalledTimes(1);
     });
 
-    it('uses canonical server-side SOP grounding', async () => {
-        aiReply('The approved SOP requires response within 24 hours.');
+    it('uses canonical server-side SOP grounding with section citations', async () => {
+        aiReply('According to Section 7.1, new leads must be responded to within 24 hours.');
 
         const response = await sopChat(request({
             sopContext: 'Browser-supplied invented company policy.',
@@ -198,7 +203,9 @@ describe('AI routes', () => {
         const upstream = requestBodyFor('api.groq.com');
         const systemMessage = upstream.messages.find((m: { role: string }) => m.role === 'system')?.content;
         expect(systemMessage).toContain('1. Client Onboarding');
-        expect(systemMessage).toContain('Service Level Timelines');
+        expect(systemMessage).toContain('7. Service Level Timelines');
+        expect(systemMessage).toContain('GROUNDING & CITATION RULES');
+        expect(systemMessage).toContain('cite specific SOP section numbers');
         expect(systemMessage).not.toContain('Browser-supplied invented company policy.');
     });
 

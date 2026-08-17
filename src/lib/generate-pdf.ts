@@ -122,17 +122,6 @@ function drawBar(doc: jsPDF, x: number, y: number, w: number, h: number, pct: nu
     }
 }
 
-function kv(doc: jsPDF, label: string, value: string, x: number, y: number, rightX?: number) {
-    font(doc, 'normal', 8, C.muted);
-    doc.text(label, x, y);
-    font(doc, 'normal', 9, C.dark);
-    if (rightX) {
-        doc.text(value, rightX, y, { align: 'right' });
-    } else {
-        doc.text(value, x + 42, y);
-    }
-}
-
 // x0 = left edge of the row background, x1 = right edge (both absolute mm).
 // Width is x1 - x0 so this works for full-width AND two-column layouts.
 function tRow(doc: jsPDF, cells: string[], xs: number[], y: number, bold: boolean, highlight: boolean, x0: number, x1: number): number {

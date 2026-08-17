@@ -2,6 +2,7 @@
 
 import { useState, useRef } from 'react';
 import Card from '@/components/ui/Card';
+import SafeMarkdown from '@/components/ui/SafeMarkdown';
 import {
     BookOpen,
     ChevronDown,
@@ -194,13 +195,17 @@ export default function SOPTab() {
                             className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
                         >
                             <div
-                                className={`max-w-[80%] px-4 py-3 rounded-2xl text-sm leading-relaxed whitespace-pre-wrap ${
+                                className={`max-w-[80%] px-4 py-3 rounded-2xl text-sm leading-relaxed ${
                                     msg.role === 'user'
-                                        ? 'bg-primary-600 text-white rounded-br-md'
+                                        ? 'bg-primary-600 text-white rounded-br-md whitespace-pre-wrap'
                                         : 'bg-white border border-surface-200 text-surface-700 rounded-bl-md'
                                 }`}
                             >
-                                {msg.content}
+                                {msg.role === 'user' ? (
+                                    msg.content
+                                ) : (
+                                    <SafeMarkdown content={msg.content} />
+                                )}
                             </div>
                         </div>
                     ))}

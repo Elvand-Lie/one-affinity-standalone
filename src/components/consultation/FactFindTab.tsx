@@ -3,7 +3,6 @@
 import { useState } from 'react';
 import { FactFind, RISK_OBJECTIVES } from '@/lib/mock-data';
 import Card from '@/components/ui/Card';
-import Input from '@/components/ui/Input';
 import Select from '@/components/ui/Select';
 import Button from '@/components/ui/Button';
 import { ClipboardList, ShieldCheck, Target, ArrowRight, Info } from 'lucide-react';

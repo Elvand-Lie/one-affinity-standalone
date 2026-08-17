@@ -6,6 +6,7 @@ import {
   Sparkles, ArrowRight, Brain, FileText, Shield, Send,
   TrendingUp, Users, Zap, CheckCircle2, MessageSquare, X, Loader2,
 } from 'lucide-react';
+import SafeMarkdown from '@/components/ui/SafeMarkdown';
 
 /* ── Typing animation prompts ── */
 const PLACEHOLDER_PROMPTS = [
@@ -366,10 +367,14 @@ export default function LandingPage() {
                 <div key={i} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
                   <div className={`max-w-[85%] px-4 py-2.5 rounded-2xl text-sm leading-relaxed ${
                     msg.role === 'user'
-                      ? 'bg-primary-600 text-white rounded-br-md'
+                      ? 'bg-primary-600 text-white rounded-br-md whitespace-pre-wrap'
                       : 'bg-white/[0.06] text-surface-200 rounded-bl-md'
                   }`}>
-                    {msg.content}
+                    {msg.role === 'user' ? (
+                      msg.content
+                    ) : (
+                      <SafeMarkdown content={msg.content} />
+                    )}
                   </div>
                 </div>
               ))}

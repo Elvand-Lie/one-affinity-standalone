@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://one-affinity-staging.vercel.app'),
   title: "One Affinity – Advisory Platform",
   description: "Financial advisory platform by One Affinity for structured consultation workflows",
   icons: {

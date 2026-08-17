@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { AIError, executeAICompletion, isChatMessages } from '@/lib/ai-provider';
+import { AIError, executeAICompletion, sanitizeChatHistory } from '@/lib/ai-provider';
 import { rateLimit, rateLimitUnavailable, tooManyRequests } from '@/lib/rate-limit';
 import { CANONICAL_LANDING_TEXT } from '@/lib/landing-content';
 
@@ -29,15 +29,29 @@ export async function POST(request: NextRequest) {
     }
 
     const { message, history } = (body ?? {}) as { message?: unknown; history?: unknown };
-    const chatHistory = history ?? [];
-    if (typeof message !== 'string' || !message.trim() || message.length > 500 || !isChatMessages(chatHistory, 12, 1_000)) {
+    if (typeof message !== 'string' || !message.trim() || message.length > 500) {
+        return NextResponse.json({ error: 'Invalid request body.' }, { status: 400 });
+    }
+
+    const combined = [
+        ...(Array.isArray(history) ? history : []),
+        { role: 'user', content: message.trim() },
+    ];
+
+    const validatedMessages = sanitizeChatHistory(combined, {
+        maxTurns: 12,
+        maxUserLength: 500,
+        maxAssistantLength: 4_000,
+    });
+
+    if (!validatedMessages) {
         return NextResponse.json({ error: 'Invalid request body.' }, { status: 400 });
     }
 
     try {
         const result = await executeAICompletion({
             system: SYSTEM_PROMPT,
-            messages: [...chatHistory, { role: 'user', content: message.trim() }],
+            messages: validatedMessages,
             maxTokens: 500,
             temperature: 0.2,
         });

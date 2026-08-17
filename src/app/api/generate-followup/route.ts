@@ -19,11 +19,19 @@ const TONES = ['FRIENDLY CHECK-IN', 'ACTION-ORIENTED', 'VALUE REMINDER'] as cons
 
 type FollowUp = { tone: typeof TONES[number]; message: string };
 
+function formatRoundedCurrency(amount: number): string {
+    const rounded = Math.round(amount);
+    return new Intl.NumberFormat('en-SG', {
+        style: 'currency',
+        currency: 'SGD',
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 0,
+    }).format(rounded);
+}
+
 function parseMessages(text: string): FollowUp[] | null {
     try {
-        // Try parsing JSON directly
         let jsonStr = text.trim();
-        // Handle potential markdown code fence wrapping ```json ... ```
         if (jsonStr.startsWith('```')) {
             jsonStr = jsonStr.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '');
         }
@@ -71,8 +79,18 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ error: 'Invalid request body.' }, { status: 400 });
     }
 
-    const financialContext = Object.fromEntries(FIELDS.map((field) => [field, input[field]]));
-    const system = `Generate exactly three short follow-up messages for a financial consultant. Use only the supplied app-calculated values. Do not recalculate, infer missing facts, recommend products, or add new financial advice. Do not request or include names, phone numbers, NRIC, or other personal data. Return valid JSON only in this exact shape and tone order: {"messages":[{"tone":"FRIENDLY CHECK-IN","message":"..."},{"tone":"ACTION-ORIENTED","message":"..."},{"tone":"VALUE REMINDER","message":"..."}]}`;
+    // Pre-format and deterministically round all currency figures to whole numbers before prompt construction
+    const financialContext = Object.fromEntries(
+        FIELDS.map((field) => [
+            field,
+            formatRoundedCurrency(Number(input[field])),
+        ])
+    );
+
+    const system = `Generate exactly three short follow-up messages for a financial consultant. Use only the supplied app-calculated values.
+All currency figures must be referenced strictly as rounded whole amounts (e.g., $400,382 or $400k) exactly as provided — never output unrounded floating-point decimals or unrounded fractional amounts (such as $400,382.48871850665).
+Do not recalculate, infer missing facts, recommend products, or add new financial advice. Do not request or include names, phone numbers, NRIC, or other personal data.
+Return valid JSON only in this exact shape and tone order: {"messages":[{"tone":"FRIENDLY CHECK-IN","message":"..."},{"tone":"ACTION-ORIENTED","message":"..."},{"tone":"VALUE REMINDER","message":"..."}]}`;
 
     try {
         const result = await executeAICompletion({

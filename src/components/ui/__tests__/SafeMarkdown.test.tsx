@@ -30,13 +30,13 @@ describe('SafeMarkdown Component', () => {
         const markdown = '# Header 1\n## Header 2\n### Header 3';
         const { container } = render(<SafeMarkdown content={markdown} />);
 
+        const h1 = container.querySelector('h1');
         const h2 = container.querySelector('h2');
         const h3 = container.querySelector('h3');
-        const h4 = container.querySelector('h4');
 
-        expect(h2).toHaveTextContent('Header 1');
-        expect(h3).toHaveTextContent('Header 2');
-        expect(h4).toHaveTextContent('Header 3');
+        expect(h1).toHaveTextContent('Header 1');
+        expect(h2).toHaveTextContent('Header 2');
+        expect(h3).toHaveTextContent('Header 3');
     });
 
     it('renders bullet lists and numbered lists', () => {
@@ -56,6 +56,24 @@ describe('SafeMarkdown Component', () => {
         expect(ol).toBeInTheDocument();
         expect(ul?.querySelectorAll('li')).toHaveLength(2);
         expect(ol?.querySelectorAll('li')).toHaveLength(2);
+    });
+
+    it('renders GFM markdown tables with proper headers, rows, and responsive wrapper', () => {
+        const tableMarkdown = `
+| Section | Description | Timeline |
+| :--- | :--- | :--- |
+| Section 1.1 | Lead Contact | Within 24 hours |
+| Section 6.1 | Claims Response | Within 4 hours |
+`;
+        const { container } = render(<SafeMarkdown content={tableMarkdown} />);
+
+        const table = container.querySelector('table');
+        expect(table).toBeInTheDocument();
+        expect(container.querySelectorAll('th')).toHaveLength(3);
+        expect(container.querySelectorAll('tbody tr')).toHaveLength(2);
+        expect(container.textContent).toContain('Section 1.1');
+        expect(container.textContent).toContain('Within 24 hours');
+        expect(container.textContent).toContain('Claims Response');
     });
 
     it('escapes potential raw HTML / XSS payloads harmlessly as plain text', () => {

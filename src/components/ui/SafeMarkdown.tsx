@@ -1,6 +1,8 @@
 'use client';
 
 import React from 'react';
+import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
 
 interface SafeMarkdownProps {
     content: string;
@@ -8,168 +10,128 @@ interface SafeMarkdownProps {
 }
 
 /**
- * Parses inline markdown tokens (bold, italic, code) and returns safe React elements.
- * Never uses innerHTML or dangerouslySetInnerHTML.
- */
-function renderInlineMarkdown(text: string): React.ReactNode[] {
-    const nodes: React.ReactNode[] = [];
-    // Regex matching: `code`, **bold**, *italic*, __bold__, _italic_
-    const tokenRegex = /(`[^`]+`|\*\*[^*]+\*\*|__[^_]+__|\*[^*]+\*|_[^_]+_)/g;
-
-    let lastIndex = 0;
-    let match: RegExpExecArray | null;
-
-    while ((match = tokenRegex.exec(text)) !== null) {
-        // Add plain text before match
-        if (match.index > lastIndex) {
-            nodes.push(text.slice(lastIndex, match.index));
-        }
-
-        const raw = match[0];
-        const key = `${match.index}-${raw}`;
-
-        if (raw.startsWith('`') && raw.endsWith('`')) {
-            nodes.push(
-                <code key={key} className="px-1 py-0.5 rounded bg-black/10 dark:bg-white/10 font-mono text-xs">
-                    {raw.slice(1, -1)}
-                </code>
-            );
-        } else if ((raw.startsWith('**') && raw.endsWith('**')) || (raw.startsWith('__') && raw.endsWith('__'))) {
-            nodes.push(
-                <strong key={key} className="font-semibold">
-                    {renderInlineMarkdown(raw.slice(2, -2))}
-                </strong>
-            );
-        } else if ((raw.startsWith('*') && raw.endsWith('*')) || (raw.startsWith('_') && raw.endsWith('_'))) {
-            nodes.push(
-                <em key={key} className="italic">
-                    {renderInlineMarkdown(raw.slice(1, -1))}
-                </em>
-            );
-        } else {
-            nodes.push(raw);
-        }
-
-        lastIndex = tokenRegex.lastIndex;
-    }
-
-    if (lastIndex < text.length) {
-        nodes.push(text.slice(lastIndex));
-    }
-
-    return nodes.length > 0 ? nodes : [text];
-}
-
-/**
- * Safe, zero-dependency Markdown renderer for chat messages.
- * Automatically escapes any script/HTML tags via pure React elements.
+ * Enterprise-grade, XSS-safe Markdown renderer with GitHub-Flavored Markdown (GFM) support.
+ * Supports: tables, bold, italics, lists, headings, inline code, and code blocks.
+ * Disallows raw HTML to prevent XSS / script execution.
  */
 export default function SafeMarkdown({ content, className = '' }: SafeMarkdownProps) {
     if (!content) return null;
 
-    const lines = content.split('\n');
-    const elements: React.ReactNode[] = [];
-
-    let currentList: { type: 'ul' | 'ol'; items: React.ReactNode[] } | null = null;
-
-    const flushList = () => {
-        if (!currentList) return;
-        const key = `list-${elements.length}`;
-        if (currentList.type === 'ul') {
-            elements.push(
-                <ul key={key} className="list-disc list-inside space-y-1 my-1.5 pl-1">
-                    {currentList.items.map((item, idx) => (
-                        <li key={idx} className="text-inherit leading-relaxed">
-                            {item}
+    return (
+        <div className={`markdown-content text-inherit leading-relaxed ${className}`}>
+            <ReactMarkdown
+                remarkPlugins={[remarkGfm]}
+                components={{
+                    table: ({ children, ...props }) => (
+                        <div className="my-3 w-full overflow-x-auto rounded-lg border border-surface-200/60 dark:border-white/10">
+                            <table className="min-w-full text-left text-xs sm:text-sm border-collapse" {...props}>
+                                {children}
+                            </table>
+                        </div>
+                    ),
+                    thead: ({ children, ...props }) => (
+                        <thead className="bg-surface-100/80 dark:bg-white/[0.08] font-semibold text-surface-900 dark:text-white border-b border-surface-200/60 dark:border-white/10" {...props}>
+                            {children}
+                        </thead>
+                    ),
+                    tbody: ({ children, ...props }) => (
+                        <tbody className="divide-y divide-surface-200/40 dark:divide-white/10" {...props}>
+                            {children}
+                        </tbody>
+                    ),
+                    tr: ({ children, ...props }) => (
+                        <tr className="hover:bg-surface-50/50 dark:hover:bg-white/[0.03] transition-colors" {...props}>
+                            {children}
+                        </tr>
+                    ),
+                    th: ({ children, ...props }) => (
+                        <th className="px-3 py-2 sm:px-4 sm:py-2.5 font-semibold text-inherit whitespace-nowrap" {...props}>
+                            {children}
+                        </th>
+                    ),
+                    td: ({ children, ...props }) => (
+                        <td className="px-3 py-2 sm:px-4 sm:py-2.5 text-inherit" {...props}>
+                            {children}
+                        </td>
+                    ),
+                    p: ({ children, ...props }) => (
+                        <p className="my-1.5 leading-relaxed text-inherit last:mb-0 first:mt-0" {...props}>
+                            {children}
+                        </p>
+                    ),
+                    ul: ({ children, ...props }) => (
+                        <ul className="list-disc list-outside pl-5 my-2 space-y-1 text-inherit" {...props}>
+                            {children}
+                        </ul>
+                    ),
+                    ol: ({ children, ...props }) => (
+                        <ol className="list-decimal list-outside pl-5 my-2 space-y-1 text-inherit" {...props}>
+                            {children}
+                        </ol>
+                    ),
+                    li: ({ children, ...props }) => (
+                        <li className="leading-relaxed text-inherit" {...props}>
+                            {children}
                         </li>
-                    ))}
-                </ul>
-            );
-        } else {
-            elements.push(
-                <ol key={key} className="list-decimal list-inside space-y-1 my-1.5 pl-1">
-                    {currentList.items.map((item, idx) => (
-                        <li key={idx} className="text-inherit leading-relaxed">
-                            {item}
-                        </li>
-                    ))}
-                </ol>
-            );
-        }
-        currentList = null;
-    };
-
-    for (let i = 0; i < lines.length; i++) {
-        const line = lines[i];
-        const trimmed = line.trim();
-
-        // Empty line
-        if (!trimmed) {
-            flushList();
-            continue;
-        }
-
-        // Headers
-        if (trimmed.startsWith('### ')) {
-            flushList();
-            elements.push(
-                <h4 key={`h4-${i}`} className="font-bold text-sm mt-3 mb-1 text-inherit">
-                    {renderInlineMarkdown(trimmed.slice(4))}
-                </h4>
-            );
-            continue;
-        }
-        if (trimmed.startsWith('## ')) {
-            flushList();
-            elements.push(
-                <h3 key={`h3-${i}`} className="font-bold text-base mt-3 mb-1 text-inherit">
-                    {renderInlineMarkdown(trimmed.slice(3))}
-                </h3>
-            );
-            continue;
-        }
-        if (trimmed.startsWith('# ')) {
-            flushList();
-            elements.push(
-                <h2 key={`h2-${i}`} className="font-bold text-lg mt-3 mb-1 text-inherit">
-                    {renderInlineMarkdown(trimmed.slice(2))}
-                </h2>
-            );
-            continue;
-        }
-
-        // Bullet list item
-        const bulletMatch = trimmed.match(/^[-*•]\s+(.*)$/);
-        if (bulletMatch) {
-            if (!currentList || currentList.type !== 'ul') {
-                flushList();
-                currentList = { type: 'ul', items: [] };
-            }
-            currentList.items.push(renderInlineMarkdown(bulletMatch[1]));
-            continue;
-        }
-
-        // Numbered list item
-        const numberedMatch = trimmed.match(/^(\d+)\.\s+(.*)$/);
-        if (numberedMatch) {
-            if (!currentList || currentList.type !== 'ol') {
-                flushList();
-                currentList = { type: 'ol', items: [] };
-            }
-            currentList.items.push(renderInlineMarkdown(numberedMatch[2]));
-            continue;
-        }
-
-        // Standard paragraph line
-        flushList();
-        elements.push(
-            <p key={`p-${i}`} className="my-1 leading-relaxed text-inherit">
-                {renderInlineMarkdown(line)}
-            </p>
-        );
-    }
-
-    flushList();
-
-    return <div className={`space-y-1 ${className}`}>{elements}</div>;
+                    ),
+                    h1: ({ children, ...props }) => (
+                        <h1 className="text-lg font-bold my-2 text-inherit" {...props}>
+                            {children}
+                        </h1>
+                    ),
+                    h2: ({ children, ...props }) => (
+                        <h2 className="text-base font-bold my-2 text-inherit" {...props}>
+                            {children}
+                        </h2>
+                    ),
+                    h3: ({ children, ...props }) => (
+                        <h3 className="text-sm font-bold my-1.5 text-inherit" {...props}>
+                            {children}
+                        </h3>
+                    ),
+                    h4: ({ children, ...props }) => (
+                        <h4 className="text-xs font-bold uppercase tracking-wider my-1 text-inherit" {...props}>
+                            {children}
+                        </h4>
+                    ),
+                    code: ({ children, className: codeClassName, ...props }) => {
+                        const isInline = !codeClassName && typeof children === 'string' && !children.includes('\n');
+                        if (isInline) {
+                            return (
+                                <code className="px-1.5 py-0.5 rounded bg-black/10 dark:bg-white/10 font-mono text-xs text-inherit" {...props}>
+                                    {children}
+                                </code>
+                            );
+                        }
+                        return (
+                            <div className="my-2 overflow-x-auto rounded-lg bg-black/10 dark:bg-black/40 p-3 border border-surface-200/40 dark:border-white/10">
+                                <code className="font-mono text-xs text-inherit block whitespace-pre" {...props}>
+                                    {children}
+                                </code>
+                            </div>
+                        );
+                    },
+                    a: ({ children, href, ...props }) => (
+                        <a
+                            href={href}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="underline font-medium hover:opacity-80 transition-opacity text-primary-500"
+                            {...props}
+                        >
+                            {children}
+                        </a>
+                    ),
+                    blockquote: ({ children, ...props }) => (
+                        <blockquote className="border-l-2 border-primary-500/50 pl-3 my-2 italic text-inherit opacity-90" {...props}>
+                            {children}
+                        </blockquote>
+                    ),
+                    hr: (props) => <hr className="my-3 border-surface-200/50 dark:border-white/10" {...props} />,
+                }}
+            >
+                {content}
+            </ReactMarkdown>
+        </div>
+    );
 }

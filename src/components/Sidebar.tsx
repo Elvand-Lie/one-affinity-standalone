@@ -58,7 +58,7 @@ export default function Sidebar() {
             }
             setUserName(name || null);
         });
-    }, []);
+    }, [supabase.auth]);
 
     // Close mobile sidebar on route change
     useEffect(() => {

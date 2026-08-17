@@ -18,12 +18,31 @@ export default function ResetPasswordPage() {
     const [sessionReady, setSessionReady] = useState(false);
     const [checking, setChecking] = useState(true);
 
-    // On mount, confirm a recovery session exists (set by the callback exchange)
+    // On mount, confirm a recovery session exists (set by callback PKCE code exchange or implicit hash fragment)
     useEffect(() => {
         supabase.auth.getSession().then(({ data: { session } }) => {
-            setSessionReady(!!session);
-            setChecking(false);
+            if (session) {
+                setSessionReady(true);
+                setChecking(false);
+            }
         });
+
+        const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+            if (event === 'PASSWORD_RECOVERY' || (session && event === 'SIGNED_IN')) {
+                setSessionReady(true);
+                setChecking(false);
+            }
+        });
+
+        // Fallback timer if getSession returns null initially
+        const timer = setTimeout(() => {
+            setChecking(false);
+        }, 1500);
+
+        return () => {
+            subscription.unsubscribe();
+            clearTimeout(timer);
+        };
     }, [supabase]);
 
     const handleSubmit = async (e: React.FormEvent) => {

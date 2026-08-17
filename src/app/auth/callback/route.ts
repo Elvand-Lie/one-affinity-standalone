@@ -8,10 +8,21 @@ export async function GET(request: Request) {
 
     if (code) {
         const supabase = await createClient();
-        await supabase.auth.exchangeCodeForSession(code);
+        const { error } = await supabase.auth.exchangeCodeForSession(code);
+        if (error) {
+            console.error('[Auth Callback] Failed to exchange code for session:', error.message);
+        }
     }
+
+    const forwardedHost = request.headers.get('x-forwarded-host');
+    const forwardedProto = request.headers.get('x-forwarded-proto') || 'https';
+    const isDev = process.env.NODE_ENV === 'development';
+
+    const origin = !isDev && forwardedHost
+        ? `${forwardedProto}://${forwardedHost}`
+        : requestUrl.origin;
 
     // Allow only relative internal paths for `next` to avoid open-redirects
     const safeNext = next && next.startsWith('/') ? next : '/dashboard';
-    return NextResponse.redirect(`${requestUrl.origin}${safeNext}`);
+    return NextResponse.redirect(`${origin}${safeNext}`);
 }

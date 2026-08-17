@@ -25,6 +25,71 @@ export class AIError extends Error {
     }
 }
 
+export interface SanitizeChatOptions {
+    maxTurns?: number;
+    maxUserLength?: number;
+    maxAssistantLength?: number;
+}
+
+/**
+ * Validates and sanitizes chat history for multi-turn LLM chat routes:
+ * 1. Enforces array of valid message objects.
+ * 2. Disallows client 'system' messages to prevent prompt injection.
+ * 3. Enforces strict length limits on user input (maxUserLength, default 2,000 chars).
+ * 4. Accepts and safely bounds previous assistant responses (maxAssistantLength, default 8,000 chars).
+ * 5. Bounds total conversational history to the latest maxTurns messages.
+ * 6. Ensures the conversation ends with a user message.
+ */
+export function sanitizeChatHistory(
+    value: unknown,
+    options: SanitizeChatOptions = {}
+): AIMessage[] | null {
+    const {
+        maxTurns = 12,
+        maxUserLength = 2_000,
+        maxAssistantLength = 8_000,
+    } = options;
+
+    if (!Array.isArray(value) || value.length === 0) {
+        return null;
+    }
+
+    const sanitized: AIMessage[] = [];
+
+    for (const msg of value) {
+        if (!msg || typeof msg !== 'object') return null;
+        const { role, content } = msg as { role?: unknown; content?: unknown };
+
+        if (typeof role !== 'string' || typeof content !== 'string') return null;
+        const trimmedContent = content.trim();
+        if (trimmedContent.length === 0) return null;
+
+        if (role === 'user') {
+            if (trimmedContent.length > maxUserLength) {
+                return null; // User prompt exceeds max allowed length
+            }
+            sanitized.push({ role: 'user', content: trimmedContent });
+        } else if (role === 'assistant') {
+            // Cap assistant history safely so long markdown/tables do not invalidate subsequent turns
+            const boundedContent = trimmedContent.length > maxAssistantLength
+                ? trimmedContent.slice(0, maxAssistantLength) + '... [truncated]'
+                : trimmedContent;
+            sanitized.push({ role: 'assistant', content: boundedContent });
+        } else {
+            // Disallow client-supplied 'system' role or invalid roles
+            return null;
+        }
+    }
+
+    // Must end with a user message
+    if (sanitized.length === 0 || sanitized.at(-1)?.role !== 'user') {
+        return null;
+    }
+
+    // Retain latest N turns
+    return sanitized.slice(-maxTurns);
+}
+
 export function isChatMessages(value: unknown, max: number, maxLength = 2_000): value is AIMessage[] {
     return Array.isArray(value)
         && value.length <= max

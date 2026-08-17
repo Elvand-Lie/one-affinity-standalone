@@ -1,15 +1,23 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { rateLimit, tooManyRequests } from '@/lib/rate-limit';
+import { rateLimit, rateLimitUnavailable, tooManyRequests } from '@/lib/rate-limit';
 
 export async function POST(request: NextRequest) {
     // Throttle signup attempts: max 5 per minute per IP
-    const rl = rateLimit(request, { key: 'signup', limit: 5, windowMs: 60_000 });
+    const rl = await rateLimit(request, { key: 'signup', limit: 5, windowMs: 60_000 });
+    if (!rl) return rateLimitUnavailable();
     if (!rl.ok) return tooManyRequests(rl.retryAfter);
 
-    const { email, password } = await request.json();
+    let body: { email?: unknown; password?: unknown };
+    try {
+        body = await request.json();
+    } catch {
+        return NextResponse.json({ error: 'Invalid request body.' }, { status: 400 });
+    }
 
-    if (!email || !password) {
-        return NextResponse.json({ error: 'Email and password required' }, { status: 400 });
+    const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
+    const password = typeof body.password === 'string' ? body.password : '';
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254 || password.length < 8 || password.length > 128) {
+        return NextResponse.json({ error: 'A valid email and password of 8–128 characters are required.' }, { status: 400 });
     }
 
     const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;

@@ -55,7 +55,7 @@ const sopSections: SOPSection[] = [
             },
             {
                 title: '1.3 Data Collection',
-                content: `• Collect and verify NRIC / identification documents
+                content: `• Collect and verify identification documents
 • Record personal details: DOB, marital status, dependants, occupation
 • Gather financial data: income, expenses, assets, liabilities
 • Document existing insurance policies with coverage amounts
@@ -185,7 +185,7 @@ const sopSections: SOPSection[] = [
   - Medical report / discharge summary
   - Original receipts and invoices
   - Claim form (completed and signed)
-  - Copy of IC / identification
+  - Copy of identification document
   - Bank details for payment
 • Submit claim to insurer within 2 business days
 • Track claim status and update client weekly`,

@@ -1,73 +1,84 @@
-/*
- * Lightweight in-memory rate limiter (sliding window).
- *
- * Suitable for a single-process Node deployment (self-hosted / PM2). For a
- * multi-instance or serverless deployment, back this with Redis/Upstash instead.
- *
- * Usage:
- *   const rl = rateLimit(request, { key: 'send-otp', limit: 5, windowMs: 60_000 });
- *   if (!rl.ok) return tooManyRequests(rl.retryAfter);
- */
-
+import { createHmac } from 'node:crypto';
 import { NextRequest, NextResponse } from 'next/server';
 
-type Bucket = { count: number; resetAt: number };
-
-// Module-level store persists across requests within the same process.
-const store = new Map<string, Bucket>();
-
-// Occasionally sweep expired buckets so the map does not grow unbounded.
-let lastSweep = Date.now();
-function sweep(now: number) {
-    if (now - lastSweep < 60_000) return;
-    lastSweep = now;
-    for (const [k, b] of store) {
-        if (b.resetAt <= now) store.delete(k);
-    }
-}
-
-export function getClientIp(request: NextRequest): string {
-    const xff = request.headers.get('x-forwarded-for');
-    if (xff) return xff.split(',')[0].trim();
-    return request.headers.get('x-real-ip') || 'unknown';
-}
-
 export interface RateLimitOptions {
-    key: string;        // logical bucket name, e.g. 'send-otp'
-    limit: number;      // max requests per window
-    windowMs: number;   // window size in milliseconds
+    key: string;
+    limit: number;
+    windowMs: number;
 }
 
 export interface RateLimitResult {
     ok: boolean;
     remaining: number;
-    retryAfter: number; // seconds until window resets
+    retryAfter: number;
 }
 
-export function rateLimit(request: NextRequest, opts: RateLimitOptions): RateLimitResult {
-    const now = Date.now();
-    sweep(now);
+export function getClientIp(request: NextRequest): string {
+    const realIp = request.headers.get('x-real-ip');
+    if (realIp) return realIp.trim();
+    const forwarded = request.headers.get('x-forwarded-for');
+    return forwarded?.split(',')[0].trim() || 'unknown';
+}
 
-    const ip = getClientIp(request);
-    const bucketKey = `${opts.key}:${ip}`;
-    const existing = store.get(bucketKey);
+export async function rateLimit(request: NextRequest, opts: RateLimitOptions): Promise<RateLimitResult | null> {
+    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+    if (!supabaseUrl || !serviceRoleKey || opts.limit < 1 || opts.windowMs < 1_000) return null;
 
-    if (!existing || existing.resetAt <= now) {
-        store.set(bucketKey, { count: 1, resetAt: now + opts.windowMs });
-        return { ok: true, remaining: opts.limit - 1, retryAfter: 0 };
+    const bucketKey = createHmac('sha256', serviceRoleKey)
+        .update(`${opts.key}\0${getClientIp(request)}`)
+        .digest('hex');
+
+    try {
+        const response = await fetch(`${supabaseUrl.replace(/\/$/, '')}/rest/v1/rpc/consume_rate_limit`, {
+            method: 'POST',
+            headers: {
+                apikey: serviceRoleKey,
+                Authorization: `Bearer ${serviceRoleKey}`,
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                p_key: bucketKey,
+                p_limit: opts.limit,
+                p_window_seconds: Math.ceil(opts.windowMs / 1_000),
+            }),
+            signal: AbortSignal.timeout(3_000),
+        });
+        if (!response.ok) return null;
+
+        const payload = await response.json() as unknown;
+        const result = Array.isArray(payload) ? payload[0] : payload;
+        if (
+            !result
+            || typeof result !== 'object'
+            || !('allowed' in result)
+            || typeof result.allowed !== 'boolean'
+            || !('remaining' in result)
+            || typeof result.remaining !== 'number'
+            || !('retry_after' in result)
+            || typeof result.retry_after !== 'number'
+        ) return null;
+
+        return {
+            ok: result.allowed,
+            remaining: result.remaining,
+            retryAfter: result.retry_after,
+        };
+    } catch {
+        return null;
     }
-
-    if (existing.count >= opts.limit) {
-        return { ok: false, remaining: 0, retryAfter: Math.ceil((existing.resetAt - now) / 1000) };
-    }
-
-    existing.count += 1;
-    return { ok: true, remaining: opts.limit - existing.count, retryAfter: 0 };
 }
 
 export function tooManyRequests(retryAfter: number): NextResponse {
     return NextResponse.json(
         { error: `Too many requests. Please try again in ${retryAfter}s.` },
         { status: 429, headers: { 'Retry-After': String(retryAfter) } }
+    );
+}
+
+export function rateLimitUnavailable(): NextResponse {
+    return NextResponse.json(
+        { error: 'Rate limiting service is unavailable.' },
+        { status: 503, headers: { 'Retry-After': '5' } }
     );
 }

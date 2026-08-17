@@ -3,14 +3,13 @@
 import { useState } from 'react';
 import { createBrowserClient } from '@/lib/supabase/client';
 import { createClient } from '@/lib/supabase/data-service';
-import { isValidNRIC } from '@/lib/mock-data';
+import { validateDDMMYYYY, formatToDDMMYYYYDisplay } from '@/lib/date-utils';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Loader2, AlertCircle } from 'lucide-react';
 import Link from 'next/link';
 
 type FormState = {
     name: string;
-    nric: string;
     dob: string;
     phone: string;
     email: string;
@@ -24,7 +23,6 @@ type FormState = {
 
 const initial: FormState = {
     name: '',
-    nric: '',
     dob: '',
     phone: '',
     email: '',
@@ -51,15 +49,15 @@ export default function NewClientPage() {
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        setLoading(true);
         setError('');
 
-        // NRIC is optional, but if provided it must be a valid SG NRIC/FIN format
-        if (form.nric && !isValidNRIC(form.nric)) {
-            setError('Invalid NRIC/FIN format (e.g. S1234567A).');
-            setLoading(false);
+        const dobValidation = validateDDMMYYYY(form.dob);
+        if (!dobValidation.isValid || !dobValidation.isoDate) {
+            setError(dobValidation.error || 'Invalid Date of Birth (format: DDMMYYYY, e.g. 15031985).');
             return;
         }
+
+        setLoading(true);
 
         try {
             const { data: { user } } = await supabase.auth.getUser();
@@ -68,15 +66,14 @@ export default function NewClientPage() {
             await createClient(
                 supabase,
                 {
-                    name: form.name,
-                    nric: form.nric.trim().toUpperCase(),
-                    dob: form.dob,
-                    phone: form.phone,
-                    email: form.email,
+                    name: form.name.trim(),
+                    dob: dobValidation.isoDate,
+                    phone: form.phone.trim(),
+                    email: form.email.trim(),
                     gender: form.gender,
                     maritalStatus: form.maritalStatus,
                     dependants: Number(form.dependants),
-                    occupation: form.occupation,
+                    occupation: form.occupation.trim(),
                     employmentType: form.employmentType,
                     smoker: form.smoker,
                     status: 'Active',
@@ -115,16 +112,19 @@ export default function NewClientPage() {
                         <input type="text" required value={form.name} onChange={(e) => set('name', e.target.value)} placeholder="John Doe" className={inputClass} />
                     </div>
 
-                    <div>
-                        <label className={labelClass}>NRIC / FIN</label>
-                        <input type="text" value={form.nric} onChange={(e) => set('nric', e.target.value.toUpperCase())} placeholder="S1234567A" maxLength={9} className={inputClass} />
-                        <p className="text-[11px] text-surface-400 mt-1">Stored securely and masked (e.g. S****567A) after saving, per PDPA.</p>
-                    </div>
-
                     <div className="grid grid-cols-2 gap-4">
                         <div>
                             <label className={labelClass}>Date of Birth</label>
-                            <input type="date" required value={form.dob} onChange={(e) => set('dob', e.target.value)} className={inputClass} />
+                            <input
+                                type="text"
+                                required
+                                value={form.dob}
+                                onChange={(e) => set('dob', formatToDDMMYYYYDisplay(e.target.value))}
+                                placeholder="DD/MM/YYYY (e.g. 15/03/1985)"
+                                maxLength={10}
+                                className={inputClass}
+                            />
+                            <p className="text-[11px] text-surface-400 mt-1">Format: DDMMYYYY or DD/MM/YYYY</p>
                         </div>
                         <div>
                             <label className={labelClass}>Phone</label>

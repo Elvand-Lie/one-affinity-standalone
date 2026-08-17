@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Client, maskNRIC, isValidNRIC } from '@/lib/mock-data';
+import { Client } from '@/lib/mock-data';
 import Card from '@/components/ui/Card';
 import Badge from '@/components/ui/Badge';
 import Button from '@/components/ui/Button';
@@ -9,6 +9,7 @@ import Input from '@/components/ui/Input';
 import Select from '@/components/ui/Select';
 import { User, Briefcase, Heart, Baby, Cigarette, Phone, Pencil, Save, X, Check, ArrowRight } from 'lucide-react';
 import { getAge } from '@/lib/calculations';
+import { validateDDMMYYYY, formatToDDMMYYYYDisplay } from '@/lib/date-utils';
 
 interface ProfileTabProps {
     client: Client;
@@ -23,13 +24,12 @@ export default function ProfileTab({ client, onClientUpdate, onNext, consultantN
     const [saveSuccess, setSaveSuccess] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
-    // Edit form state (nric left blank — only updated if consultant types a new value)
+    // Edit form state
     const [form, setForm] = useState({
         name: client.name,
-        nric: '',
         phone: client.phone,
         email: client.email || '',
-        dob: client.dob,
+        dob: formatToDDMMYYYYDisplay(client.dob),
         gender: client.gender,
         maritalStatus: client.maritalStatus,
         dependants: client.dependants,
@@ -43,10 +43,9 @@ export default function ProfileTab({ client, onClientUpdate, onNext, consultantN
     const startEditing = () => {
         setForm({
             name: client.name,
-            nric: '',
             phone: client.phone,
             email: client.email || '',
-            dob: client.dob,
+            dob: formatToDDMMYYYYDisplay(client.dob),
             gender: client.gender,
             maritalStatus: client.maritalStatus,
             dependants: client.dependants,
@@ -66,25 +65,25 @@ export default function ProfileTab({ client, onClientUpdate, onNext, consultantN
 
     const handleSave = async () => {
         if (!onClientUpdate) return;
-        // If a new NRIC was entered, validate its format before saving
-        if (form.nric && !isValidNRIC(form.nric)) {
-            setError('Invalid NRIC/FIN format (e.g. S1234567A).');
+
+        const dobValidation = validateDDMMYYYY(form.dob);
+        if (!dobValidation.isValid || !dobValidation.isoDate) {
+            setError(dobValidation.error || 'Invalid Date of Birth (format: DDMMYYYY, e.g. 15031985).');
             return;
         }
+
         setSaving(true);
         setError(null);
         try {
             await onClientUpdate({
-                name: form.name,
-                // Only update NRIC when a new value was typed (blank = keep existing)
-                ...(form.nric ? { nric: form.nric.trim().toUpperCase() } : {}),
-                phone: form.phone,
-                email: form.email,
-                dob: form.dob,
+                name: form.name.trim(),
+                phone: form.phone.trim(),
+                email: form.email.trim(),
+                dob: dobValidation.isoDate,
                 gender: form.gender as Client['gender'],
                 maritalStatus: form.maritalStatus as Client['maritalStatus'],
                 dependants: form.dependants,
-                occupation: form.occupation,
+                occupation: form.occupation.trim(),
                 employmentType: form.employmentType as Client['employmentType'],
                 smoker: form.smoker,
             });
@@ -105,7 +104,6 @@ export default function ProfileTab({ client, onClientUpdate, onNext, consultantN
 
     const fields = [
         { label: 'Full Name', value: client.name, icon: <User className="w-4 h-4" /> },
-        { label: 'NRIC / FIN', value: client.nric ? maskNRIC(client.nric) : '—', mono: true },
         { label: 'Phone Number', value: client.phone, icon: <Phone className="w-4 h-4" />, mono: true },
         { label: 'Date of Birth', value: `${new Date(client.dob).toLocaleDateString('en-SG', { day: 'numeric', month: 'long', year: 'numeric' })} (${age} years old)` },
         { label: 'Gender', value: client.gender },
@@ -221,13 +219,6 @@ export default function ProfileTab({ client, onClientUpdate, onNext, consultantN
                         </div>
 
                         <Input
-                            label="NRIC / FIN"
-                            value={form.nric}
-                            placeholder={client.nric ? maskNRIC(client.nric) : 'S1234567A'}
-                            onChange={(e) => updateField('nric', e.target.value.toUpperCase())}
-                        />
-
-                        <Input
                             label="Phone Number"
                             value={form.phone}
                             onChange={(e) => updateField('phone', e.target.value)}
@@ -242,9 +233,11 @@ export default function ProfileTab({ client, onClientUpdate, onNext, consultantN
 
                         <Input
                             label="Date of Birth"
-                            type="date"
+                            type="text"
                             value={form.dob}
-                            onChange={(e) => updateField('dob', e.target.value)}
+                            placeholder="DD/MM/YYYY (e.g. 15/03/1985)"
+                            maxLength={10}
+                            onChange={(e) => updateField('dob', formatToDDMMYYYYDisplay(e.target.value))}
                         />
 
                         <Select

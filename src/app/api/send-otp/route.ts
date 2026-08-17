@@ -1,91 +1,100 @@
 import { NextRequest, NextResponse } from 'next/server';
-import fs from 'fs';
-import { rateLimit, tooManyRequests } from '@/lib/rate-limit';
+import { randomInt } from 'node:crypto';
+import { rateLimit, rateLimitUnavailable, tooManyRequests } from '@/lib/rate-limit';
+import { createOtpHash, createOtpToken, otpMatches, readOtpToken } from '@/lib/otp';
 
-const OTP_FILE = '/tmp/affinity-otp-store.json';
-
-function loadStore(): Record<string, { code: string; timestamp: number }> {
-    try {
-        if (fs.existsSync(OTP_FILE)) {
-            return JSON.parse(fs.readFileSync(OTP_FILE, 'utf-8'));
-        }
-    } catch {}
-    return {};
-}
-
-function saveStore(store: Record<string, { code: string; timestamp: number }>) {
-    try {
-        fs.writeFileSync(OTP_FILE, JSON.stringify(store));
-    } catch {}
-}
+const OTP_COOKIE = 'affinity-otp';
+const OTP_MAX_AGE = 3600;
 
 export async function POST(request: NextRequest) {
     // Throttle OTP requests/verifications: max 5 per minute per IP (anti-brute-force)
-    const rl = rateLimit(request, { key: 'send-otp', limit: 5, windowMs: 60_000 });
+    const rl = await rateLimit(request, { key: 'send-otp', limit: 5, windowMs: 60_000 });
+    if (!rl) return rateLimitUnavailable();
     if (!rl.ok) return tooManyRequests(rl.retryAfter);
 
-    const { email, otp } = await request.json();
-    const store = loadStore();
+    let body: { email?: unknown; otp?: unknown };
+    try {
+        body = await request.json();
+    } catch {
+        return NextResponse.json({ error: 'Invalid request body.' }, { status: 400 });
+    }
+
+    const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) {
+        return NextResponse.json({ error: 'Valid email required' }, { status: 400 });
+    }
+    if (body.otp !== undefined && (typeof body.otp !== 'string' || !/^\d{6}$/.test(body.otp))) {
+        return NextResponse.json({ error: 'Verification code must contain 6 digits.' }, { status: 400 });
+    }
+    const otp = body.otp as string | undefined;
+
+    const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    if (!serviceRoleKey || !supabaseUrl) {
+        return NextResponse.json({ error: 'Server config error' }, { status: 500 });
+    }
 
     if (otp) {
-        // Verify
-        const record = store[email];
-        if (!record) {
+        // Verify the signed cookie so the flow works across serverless instances.
+        const record = readOtpToken(request.cookies.get(OTP_COOKIE)?.value ?? '', serviceRoleKey);
+        if (!record || record.email !== email) {
             return NextResponse.json({ error: 'No OTP sent. Please request a new code.' }, { status: 400 });
         }
-        if (Date.now() - record.timestamp > 3600000) {
-            delete store[email];
-            saveStore(store);
-            return NextResponse.json({ error: 'OTP expired. Please request a new code.' }, { status: 400 });
+        if (Date.now() - record.timestamp > OTP_MAX_AGE * 1000) {
+            const response = NextResponse.json({ error: 'OTP expired. Please request a new code.' }, { status: 400 });
+            response.cookies.delete(OTP_COOKIE);
+            return response;
         }
-        if (record.code !== otp) {
+        if (!otpMatches(record, otp, serviceRoleKey)) {
             return NextResponse.json({ error: 'Invalid code. Please try again.' }, { status: 400 });
         }
-        // OTP correct — auto-confirm user in Supabase via admin API
-        delete store[email];
-        saveStore(store);
 
-        const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-        const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-        if (serviceRoleKey && supabaseUrl) {
-            try {
-                // List users to find by email
-                const listRes = await fetch(`${supabaseUrl}/auth/v1/admin/users`, {
-                    headers: {
-                        'apikey': serviceRoleKey,
-                        'Authorization': `Bearer ${serviceRoleKey}`,
-                    },
-                });
-                if (listRes.ok) {
-                    const listData = await listRes.json();
-                    const user = listData.users?.find((u: { email?: string }) => u.email === email);
-                    if (user && !user.email_confirmed_at) {
-                        // Confirm the user
-                        await fetch(`${supabaseUrl}/auth/v1/admin/users/${user.id}`, {
-                            method: 'PUT',
-                            headers: {
-                                'apikey': serviceRoleKey,
-                                'Authorization': `Bearer ${serviceRoleKey}`,
-                                'Content-Type': 'application/json',
-                            },
-                            body: JSON.stringify({ email_confirm: true }),
-                        });
-                    }
-                }
-            } catch {
-                // Non-critical: user might already be confirmed
+        // OTP correct — confirm user before reporting success.
+        try {
+            const listRes = await fetch(`${supabaseUrl}/auth/v1/admin/users?page=1&per_page=1000`, {
+                headers: {
+                    apikey: serviceRoleKey,
+                    Authorization: `Bearer ${serviceRoleKey}`,
+                },
+            });
+            if (!listRes.ok) throw new Error();
+
+            const listData = await listRes.json();
+            const user = listData.users?.find((candidate: { email?: string }) => candidate.email?.toLowerCase() === email);
+            if (!user) {
+                return NextResponse.json({ error: 'Account not found.' }, { status: 400 });
             }
+            if (!user.email_confirmed_at) {
+                const confirmRes = await fetch(`${supabaseUrl}/auth/v1/admin/users/${user.id}`, {
+                    method: 'PUT',
+                    headers: {
+                        apikey: serviceRoleKey,
+                        Authorization: `Bearer ${serviceRoleKey}`,
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ email_confirm: true }),
+                });
+                if (!confirmRes.ok) throw new Error();
+            }
+        } catch {
+            return NextResponse.json({ error: 'Failed to confirm account. Please try again.' }, { status: 502 });
         }
 
-        return NextResponse.json({ success: true });
+        const response = NextResponse.json({ success: true });
+        response.cookies.delete(OTP_COOKIE);
+        return response;
     }
 
     // Generate 6-digit OTP
-    const code = Math.floor(100000 + Math.random() * 900000).toString();
-    store[email] = { code, timestamp: Date.now() };
-    saveStore(store);
+    const brevoKey = process.env.BREVO_API_KEY;
+    const senderEmail = process.env.BREVO_SENDER_EMAIL;
+    if (!brevoKey || !senderEmail) {
+        return NextResponse.json({ error: 'Server config error' }, { status: 500 });
+    }
+    const code = randomInt(100000, 1000000).toString();
+    const otpToken = createOtpToken({ email, codeHash: createOtpHash(email, code, serviceRoleKey), timestamp: Date.now() }, serviceRoleKey);
 
-    // Send via Resend
+    // Send via Brevo
     const html = `<!DOCTYPE html>
 <html><head><meta charset="utf-8"></head>
 <body style="margin:0;padding:0;background:#f1f5f9;font-family:Inter,-apple-system,sans-serif;">
@@ -124,21 +133,30 @@ export async function POST(request: NextRequest) {
         const res = await fetch('https://api.brevo.com/v3/smtp/email', {
             method: 'POST',
             headers: {
-                'api-key': process.env.BREVO_API_KEY!,
+                'api-key': brevoKey,
                 'Content-Type': 'application/json',
                 'accept': 'application/json',
             },
             body: JSON.stringify({
-                sender: { name: 'One Affinity', email: 'hada.azka0@gmail.com' },
+                sender: { name: process.env.BREVO_SENDER_NAME || 'One Affinity', email: senderEmail },
                 to: [{ email }],
                 subject: 'One Affinity — Your verification code',
                 htmlContent: html,
+                ...(process.env.BREVO_SANDBOX === 'true' ? { headers: { 'X-Sib-Sandbox': 'drop' } } : {}),
             }),
         });
         if (!res.ok) {
             return NextResponse.json({ error: 'Failed to send email' }, { status: 500 });
         }
-        return NextResponse.json({ success: true });
+        const response = NextResponse.json({ success: true });
+        response.cookies.set(OTP_COOKIE, otpToken, {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === 'production',
+            sameSite: 'lax',
+            maxAge: OTP_MAX_AGE,
+            path: '/',
+        });
+        return response;
     } catch {
         return NextResponse.json({ error: 'Failed to send email' }, { status: 500 });
     }

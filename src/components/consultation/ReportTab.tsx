@@ -220,6 +220,94 @@ export default function ReportTab({ client, snapshot, analysis, consultantNotes,
     );
     const whatsappUrl = `https://wa.me/${phoneClean}?text=${whatsappText}`;
 
+    // WhatsApp PDF Sharing state
+    const [sharing, setSharing] = useState(false);
+    const [shareStatus, setShareStatus] = useState<string | null>(null);
+
+    const handleShareViaWhatsApp = async () => {
+        setSharing(true);
+        setShareStatus(null);
+        try {
+            const result = generatePDFReport(
+                client,
+                snapshot,
+                analysis,
+                { overview: consultantNotes || '', protection: '', retirement: '', action: '' },
+                editableConsultantName.trim() || 'Consultant',
+                remarks.trim()
+            );
+
+            if (!result?.blob) {
+                throw new Error('Failed to generate report PDF');
+            }
+
+            const filename = result.filename || `Report_${client.name.replace(/\s+/g, '_')}.pdf`;
+            const file = new File([result.blob], filename, { type: 'application/pdf' });
+            const shareMessage = `Hi ${client.name}, here is your Financial Report from ${editableConsultantName.trim() || 'One Affinity'}.`;
+
+            // Check if Web Share API with file support is available
+            if (
+                typeof navigator !== 'undefined' &&
+                typeof navigator.share === 'function' &&
+                typeof navigator.canShare === 'function' &&
+                navigator.canShare({ files: [file] })
+            ) {
+                try {
+                    await navigator.share({
+                        files: [file],
+                        title: `Financial Report - ${client.name}`,
+                        text: shareMessage,
+                    });
+                    setShareStatus('Report shared successfully via native share.');
+                    setTimeout(() => setShareStatus(null), 3000);
+                    return;
+                } catch (shareErr) {
+                    if (shareErr instanceof Error && shareErr.name === 'AbortError') {
+                        return; // User dismissed share sheet
+                    }
+                    console.warn('Native share failed, falling back to download + WhatsApp:', shareErr);
+                }
+            }
+
+            // Fallback: download PDF locally and open WhatsApp with attachment reminder
+            const blobUrl = URL.createObjectURL(result.blob);
+            try {
+                sessionStorage.setItem('lastReportBlobUrl', blobUrl);
+                sessionStorage.setItem('lastReportName', filename);
+                sessionStorage.setItem('lastReportDate', new Date().toISOString());
+            } catch {}
+
+            const a = document.createElement('a');
+            a.href = blobUrl;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+
+            const fallbackText = encodeURIComponent(
+                `Hi ${client.name},\n\n` +
+                `Here is your Financial Report summary:\n\n` +
+                `🏦 Net Worth: ${formatCurrency(netWorth.netWorth)}\n` +
+                `💰 Annual Cash Flow: ${formatCurrency(cashFlow.netCashFlow)}\n` +
+                `🎯 Retirement Gap: ${formatCurrency(gaps.retirementGap)}\n` +
+                `🛡️ Protection Gap: ${formatCurrency(gaps.protectionGap)}\n` +
+                `💡 Recommended Monthly Savings: ${formatCurrency(Math.round(recommendedBudget))}\n` +
+                (remarks.trim() ? `\n📝 Remarks: ${remarks.trim()}\n` : ``) +
+                (editableConsultantName.trim() ? `\n— ${editableConsultantName.trim()}\n\n` : `\n`) +
+                `📎 (PDF report has been downloaded to your device — please attach ${filename} here to view the complete breakdown).`
+            );
+            const fallbackWhatsappUrl = `https://wa.me/${phoneClean}?text=${fallbackText}`;
+            window.open(fallbackWhatsappUrl, '_blank', 'noopener,noreferrer');
+            setShareStatus(`PDF downloaded (${filename}). WhatsApp opened — please attach the PDF in chat.`);
+            setTimeout(() => setShareStatus(null), 5000);
+        } catch (err) {
+            console.error('Share via WhatsApp error:', err);
+            setShareStatus('Failed to generate or share report.');
+        } finally {
+            setSharing(false);
+        }
+    };
+
     // AI Follow-up state
     const [followUpMessages, setFollowUpMessages] = useState<{ tone: string; message: string }[]>([]);
     const [followUpLoading, setFollowUpLoading] = useState(false);
@@ -237,8 +325,6 @@ export default function ReportTab({ client, snapshot, analysis, consultantNotes,
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
-                    clientName: client.name,
-                    phone: client.phone,
                     netWorth: netWorth.netWorth,
                     totalAssets: netWorth.totalAssets,
                     totalLiabilities: netWorth.totalLiabilities,
@@ -248,7 +334,6 @@ export default function ReportTab({ client, snapshot, analysis, consultantNotes,
                     protectionGap: gaps.protectionGap,
                     retirementGap: gaps.retirementGap,
                     recommendedMonthlySavings: Math.round(recommendedBudget),
-                    consultantNotes,
                 }),
             });
             const data = await res.json();
@@ -951,16 +1036,23 @@ export default function ReportTab({ client, snapshot, analysis, consultantNotes,
             </div>
 
             {/* ═══ ACTION BUTTONS ═══ */}
+            {shareStatus && (
+                <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-sm flex items-center gap-2 animate-fade-in">
+                    <CheckCircle className="w-4 h-4 flex-shrink-0 text-emerald-600" />
+                    {shareStatus}
+                </div>
+            )}
+
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4">
-                <a
-                    href={whatsappUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex-1 flex items-center justify-center gap-2 py-4 px-6 rounded-xl bg-[#25D366] hover:bg-[#20BD5A] text-white font-semibold text-sm transition-all duration-200 shadow-lg shadow-[#25D366]/20 hover:shadow-[#25D366]/40"
+                <button
+                    type="button"
+                    onClick={handleShareViaWhatsApp}
+                    disabled={sharing}
+                    className="flex-1 flex items-center justify-center gap-2 py-4 px-6 rounded-xl bg-[#25D366] hover:bg-[#20BD5A] text-white font-semibold text-sm transition-all duration-200 shadow-lg shadow-[#25D366]/20 hover:shadow-[#25D366]/40 disabled:opacity-60 disabled:cursor-not-allowed"
                 >
-                    <MessageCircle className="w-5 h-5" />
+                    {sharing ? <Loader2 className="w-5 h-5 animate-spin" /> : <MessageCircle className="w-5 h-5" />}
                     Share via WhatsApp
-                </a>
+                </button>
 
                 <button
                     onClick={() => {

@@ -51,7 +51,7 @@ export async function POST(request: NextRequest) {
             return NextResponse.json({ error: 'Invalid code. Please try again.' }, { status: 400 });
         }
 
-        // OTP correct — confirm user before reporting success.
+        // OTP correct — confirm user in Supabase auth before reporting success.
         try {
             const listRes = await fetch(`${supabaseUrl}/auth/v1/admin/users?page=1&per_page=1000`, {
                 headers: {
@@ -85,6 +85,28 @@ export async function POST(request: NextRequest) {
         const response = NextResponse.json({ success: true });
         response.cookies.delete(OTP_COOKIE);
         return response;
+    }
+
+    // Step: Request/Resend OTP — check user status in Supabase first
+    try {
+        const listRes = await fetch(`${supabaseUrl}/auth/v1/admin/users?page=1&per_page=1000`, {
+            headers: {
+                apikey: serviceRoleKey,
+                Authorization: `Bearer ${serviceRoleKey}`,
+            },
+        });
+        if (listRes.ok) {
+            const listData = await listRes.json();
+            const user = listData.users?.find((candidate: { email?: string }) => candidate.email?.toLowerCase() === email);
+            if (!user) {
+                return NextResponse.json({ error: 'Account not found. Please sign up first.' }, { status: 400 });
+            }
+            if (user.email_confirmed_at) {
+                return NextResponse.json({ error: 'Account is already verified. Please sign in.' }, { status: 400 });
+            }
+        }
+    } catch {
+        // If lookup temporarily fails, continue to generate code if keys exist
     }
 
     // Generate 6-digit OTP

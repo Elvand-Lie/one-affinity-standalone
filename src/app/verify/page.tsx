@@ -34,21 +34,30 @@ function VerifyContent() {
     const otpSentRef = useRef(false);
 
     const sendOtp = async () => {
+        if (!email) {
+            setError('No email address provided. Please return to sign in.');
+            return;
+        }
         setSending(true);
         setError('');
-        const res = await fetch('/api/send-otp', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ email }),
-        });
-        const data = await res.json();
-        setSending(false);
-        if (data.error) {
-            setError(data.error);
-        } else {
-            setResendCooldown(60);
-            setSuccess('Verification code sent! Check your email.');
-            setTimeout(() => setSuccess(''), 5000);
+        try {
+            const res = await fetch('/api/send-otp', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email }),
+            });
+            const data = await res.json();
+            setSending(false);
+            if (data.error) {
+                setError(data.error);
+            } else {
+                setResendCooldown(60);
+                setSuccess('Verification code sent! Check your email.');
+                setTimeout(() => setSuccess(''), 5000);
+            }
+        } catch {
+            setSending(false);
+            setError('Failed to send verification code. Please check your connection.');
         }
     };
 
@@ -59,7 +68,7 @@ function VerifyContent() {
             sendOtp();
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, []);
+    }, [email]);
 
     useEffect(() => {
         if (resendCooldown <= 0) return;
@@ -103,30 +112,35 @@ function VerifyContent() {
             return;
         }
 
-        const res = await fetch('/api/send-otp', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ email, otp }),
-        });
-        const data = await res.json();
+        try {
+            const res = await fetch('/api/send-otp', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email, otp }),
+            });
+            const data = await res.json();
 
-        if (data.error) {
-            setError(data.error);
-            setLoading(false);
-        } else {
-            // OTP verified — sign in with Supabase to create session
-            // Get password from sessionStorage (set during signup)
-            const password = sessionStorage.getItem('signup_password') || '';
-            if (password) {
-                const { error: signInError } = await supabase.auth.signInWithPassword({ email, password });
-                if (signInError) {
-                    setError('Verified! But login failed: ' + signInError.message);
-                    setLoading(false);
-                    return;
+            if (!res.ok || data.error) {
+                setError(data.error || 'Verification failed. Please try again.');
+                setLoading(false);
+            } else {
+                // OTP verified — try auto sign-in with Supabase if password exists in sessionStorage
+                const password = sessionStorage.getItem('signup_password') || '';
+                if (password) {
+                    const { error: signInError } = await supabase.auth.signInWithPassword({ email, password });
+                    if (signInError) {
+                        router.push(`/login?verified=true&email=${encodeURIComponent(email)}`);
+                        return;
+                    }
+                    router.push('/dashboard');
+                    router.refresh();
+                } else {
+                    router.push(`/login?verified=true&email=${encodeURIComponent(email)}`);
                 }
             }
-            router.push('/dashboard');
-            router.refresh();
+        } catch {
+            setError('Verification request failed. Please check your network.');
+            setLoading(false);
         }
     };
 
@@ -135,7 +149,7 @@ function VerifyContent() {
             <div className="w-full max-w-md">
                 <div className="text-center mb-8">
                     <div className="w-16 h-16 rounded-2xl bg-surface-900 flex items-center justify-center mx-auto mb-4 shadow-lg shadow-surface-500/20 overflow-hidden">
-                        <img src="/ap-logo-icon.png" alt="AP" className="w-12 h-12 rounded-xl" />
+                        <img src="/ap-logo-icon.png" alt="One Affinity" className="w-12 h-12 rounded-xl" />
                     </div>
                     <h1 className="text-2xl font-bold text-surface-900 tracking-tight">One Affinity</h1>
                     <p className="text-surface-500 mt-1">Advisory Platform</p>
@@ -188,7 +202,7 @@ function VerifyContent() {
 
                         <button
                             type="submit"
-                            disabled={loading}
+                            disabled={loading || !email}
                             className="w-full flex items-center justify-center gap-2 py-3.5 px-6 rounded-xl gradient-primary text-white font-semibold text-sm shadow-lg shadow-primary-500/20 hover:shadow-primary-500/40 transition-all duration-200 disabled:opacity-60 disabled:cursor-not-allowed"
                         >
                             {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
@@ -201,8 +215,8 @@ function VerifyContent() {
                             Didn&apos;t receive the code?{' '}
                             <button
                                 onClick={sendOtp}
-                                disabled={resendCooldown > 0 || sending}
-                                className="text-primary-600 font-semibold hover:text-primary-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                                disabled={resendCooldown > 0 || sending || !email}
+                                className="text-primary-600 font-semibold hover:text-primary-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                             >
                                 {resendCooldown > 0 ? `Resend in ${resendCooldown}s` : 'Resend code'}
                             </button>

@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { createBrowserClient } from '@/lib/supabase/client';
 import { getClient, getSnapshot, getAnalysis, getFactFind, updateClient, updateSnapshot, updateAnalysis, updateFactFind, deleteClient } from '@/lib/supabase/data-service';
-import { mockClients, emptySnapshot, emptyFactFind, type Client, type FinancialSnapshot, type NeedsAnalysis, type FactFind } from '@/lib/mock-data';
+import { emptySnapshot, emptyFactFind, type Client, type FinancialSnapshot, type NeedsAnalysis, type FactFind } from '@/lib/mock-data';
 import { ArrowLeft, Loader2, AlertCircle, User, ClipboardList, FileInput, FileText, Trash2 } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -77,12 +77,11 @@ export default function ClientDetailPage({ params }: { params: Promise<{ id: str
                 try {
                     const c = await getClient(supabase, id);
                     if (!c) {
-                        const mc = mockClients.find((m) => m.id === id);
-                        if (mc) setClient(mc);
-                        else { setError('Client not found'); setLoading(false); return; }
-                    } else {
-                        setClient(c);
+                        setError('Client not found');
+                        setLoading(false);
+                        return;
                     }
+                    setClient(c);
                     const [snap, an, ff] = await Promise.all([
                         getSnapshot(supabase, id).catch(() => defaultSnapshot),
                         getAnalysis(supabase, id).catch(() => defaultAnalysis),
@@ -157,7 +156,7 @@ export default function ClientDetailPage({ params }: { params: Promise<{ id: str
                 </div>
                 <div className="flex-1">
                     <h1 className="text-2xl font-bold text-surface-900">{client.name}</h1>
-                    <p className="text-sm text-surface-400">{client.occupation} · {client.status}</p>
+                    <p className="text-sm text-surface-400">{client.occupation || 'Client'} · {client.status}</p>
                 </div>
                 <button
                     onClick={() => setDeleteConfirm(true)}

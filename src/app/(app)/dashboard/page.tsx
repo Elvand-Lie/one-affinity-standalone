@@ -3,24 +3,24 @@
 import { useState, useEffect } from 'react';
 import { createBrowserClient } from '@/lib/supabase/client';
 import { getClients } from '@/lib/supabase/data-service';
-import { mockClients, type Client } from '@/lib/mock-data';
+import type { Client } from '@/lib/mock-data';
 import { useRouter } from 'next/navigation';
-import { Users, MessageSquare, Archive, UserPlus, ArrowRight } from 'lucide-react';
+import { Users, MessageSquare, Archive, UserPlus, ArrowRight, Loader2 } from 'lucide-react';
 
 export default function DashboardPage() {
     const router = useRouter();
     const supabase = createBrowserClient();
-    const [clients, setClients] = useState<Client[]>(mockClients);
+    const [clients, setClients] = useState<Client[]>([]);
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
         getClients(supabase)
-            .then((data) => { if (data.length > 0) setClients(data); })
-            .catch(() => {})
+            .then((data) => { setClients(data || []); })
+            .catch(() => { setClients([]); })
             .finally(() => setLoading(false));
     }, [supabase]);
 
-    const [greeting, setGreeting] = useState(() => {
+    const [greeting] = useState(() => {
         const h = new Date().getHours();
         return h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
     });
@@ -52,7 +52,7 @@ export default function DashboardPage() {
                             <div className="flex items-center justify-between">
                                 <div>
                                     <p className="text-xs font-medium text-surface-400 uppercase tracking-wider">{s.label}</p>
-                                    <p className="text-2xl font-bold text-surface-900 mt-1">{s.value}</p>
+                                    <p className="text-2xl font-bold text-surface-900 mt-1">{loading ? '—' : s.value}</p>
                                 </div>
                                 <div className={`w-11 h-11 rounded-xl flex items-center justify-center ${s.color}`}>
                                     <Icon className="w-5 h-5" />
@@ -77,9 +77,23 @@ export default function DashboardPage() {
                     </div>
                     <div className="space-y-2">
                         {loading ? (
-                            <p className="text-sm text-surface-400 py-4 text-center">Loading...</p>
+                            <div className="flex items-center justify-center py-8">
+                                <Loader2 className="w-5 h-5 text-surface-400 animate-spin" />
+                            </div>
                         ) : recentClients.length === 0 ? (
-                            <p className="text-sm text-surface-400 py-4 text-center">No clients yet</p>
+                            <div className="text-center py-8 px-4">
+                                <div className="w-12 h-12 rounded-full bg-surface-100 flex items-center justify-center mx-auto mb-3 text-surface-400">
+                                    <Users className="w-6 h-6" />
+                                </div>
+                                <p className="text-sm font-semibold text-surface-700">No clients yet</p>
+                                <p className="text-xs text-surface-400 mt-1 mb-4">Start by adding your first client consultation.</p>
+                                <button
+                                    onClick={() => router.push('/clients/new')}
+                                    className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-primary-50 text-primary-700 text-xs font-semibold hover:bg-primary-100 transition-colors"
+                                >
+                                    <UserPlus className="w-3.5 h-3.5" /> Add Client
+                                </button>
+                            </div>
                         ) : (
                             recentClients.map((c) => (
                                 <div
@@ -92,7 +106,7 @@ export default function DashboardPage() {
                                     </div>
                                     <div className="flex-1 min-w-0">
                                         <p className="text-sm font-semibold text-surface-900 truncate">{c.name}</p>
-                                        <p className="text-xs text-surface-400 truncate">{c.occupation}</p>
+                                        <p className="text-xs text-surface-400 truncate">{c.occupation || 'No occupation listed'}</p>
                                     </div>
                                     <span className={`text-[10px] font-semibold px-2 py-1 rounded-full ${c.status === 'Active' ? 'bg-emerald-50 text-emerald-600' : 'bg-surface-100 text-surface-500'}`}>
                                         {c.status}

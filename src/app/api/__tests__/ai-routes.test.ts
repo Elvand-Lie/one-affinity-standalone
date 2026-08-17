@@ -8,7 +8,6 @@ import { POST as generateFollowup } from '@/app/api/generate-followup/route';
 import { POST as sendOtp } from '@/app/api/send-otp/route';
 import { POST as signup } from '@/app/api/signup/route';
 import { createOtpHash, createOtpToken } from '@/lib/otp';
-import { CANONICAL_SOP_TEXT } from '@/lib/sop-content';
 
 jest.mock('@/lib/supabase/server', () => ({ createClient: jest.fn() }));
 
@@ -53,8 +52,8 @@ function aiReply(text: string) {
 }
 
 function requestBodyFor(urlPart: string) {
-    const call = mockFetch.mock.calls.find(([url]) => String(url).includes(urlPart));
-    if (!call) throw new Error(`No fetch call matched ${urlPart}`);
+    const call = mockFetch.mock.calls.find(([url, init]) => String(url).includes(urlPart) && (init as RequestInit)?.body);
+    if (!call) throw new Error(`No fetch call with body matched ${urlPart}`);
     return JSON.parse(String((call[1] as RequestInit).body));
 }
 
@@ -85,6 +84,7 @@ beforeEach(() => {
         GROQ_MODEL: 'openai/gpt-oss-120b',
         NEXT_PUBLIC_SUPABASE_URL: 'https://staging-project.supabase.co',
         SUPABASE_SERVICE_ROLE_KEY: 'test-service-key',
+        OTP_SIGNING_SECRET: 'test-otp-secret-long-enough-for-sha256-verification',
     };
     mockFetch.mockReset();
     global.fetch = mockFetch as unknown as typeof fetch;
@@ -246,6 +246,12 @@ describe('Brevo staging safety', () => {
         process.env.BREVO_SENDER_EMAIL = 'verified-sender@example.test';
         process.env.BREVO_SANDBOX = 'true';
         allowRateLimit();
+        // Lookup unconfirmed user
+        mockFetch.mockResolvedValueOnce({
+            ok: true,
+            json: async () => ({ users: [{ id: 'user-1', email: 'staging-recipient@example.test', email_confirmed_at: null }] }),
+        } as Response);
+        // Brevo send
         mockFetch.mockResolvedValueOnce({ ok: true } as Response);
 
         const response = await sendOtp(request({ email: 'staging-recipient@example.test' }));
@@ -257,8 +263,8 @@ describe('Brevo staging safety', () => {
     });
 });
 
-describe('signup and OTP confirmation', () => {
-    it('validates signup before calling the Supabase admin API', async () => {
+describe('signup and OTP account lifecycle', () => {
+    it('validates signup input format before processing', async () => {
         allowRateLimit();
 
         const response = await signup(request({ email: 'invalid', password: 'short' }));
@@ -267,8 +273,14 @@ describe('signup and OTP confirmation', () => {
         expect(mockFetch).toHaveBeenCalledTimes(1);
     });
 
-    it('normalizes and creates a staging signup through the server-only admin API', async () => {
+    it('creates a fresh signup through the server-only admin API', async () => {
         allowRateLimit();
+        // List users: empty
+        mockFetch.mockResolvedValueOnce({
+            ok: true,
+            json: async () => ({ users: [] }),
+        } as Response);
+        // Admin create user
         mockFetch.mockResolvedValueOnce({
             ok: true,
             json: async () => ({ id: 'new-staging-user' }),
@@ -288,15 +300,113 @@ describe('signup and OTP confirmation', () => {
         });
     });
 
-    it('confirms the matching user only after a valid signed OTP cookie', async () => {
+    it('rejects confirmed duplicate signup with HTTP 409', async () => {
+        allowRateLimit();
+        // List users: finds existing confirmed user
+        mockFetch.mockResolvedValueOnce({
+            ok: true,
+            json: async () => ({
+                users: [{
+                    id: 'confirmed-user-id',
+                    email: 'confirmed@example.com',
+                    email_confirmed_at: '2026-08-01T00:00:00Z',
+                }],
+            }),
+        } as Response);
+
+        const response = await signup(request({
+            email: 'confirmed@example.com',
+            password: 'new-password-1234',
+        }));
+
+        expect(response.status).toBe(409);
+        const json = await response.json();
+        expect(json.error).toBe('Account already exists. Please sign in.');
+    });
+
+    it('resumes verification for unconfirmed duplicate signup without creating duplicates', async () => {
+        allowRateLimit();
+        // List users: finds existing unconfirmed user
+        mockFetch.mockResolvedValueOnce({
+            ok: true,
+            json: async () => ({
+                users: [{
+                    id: 'unconfirmed-user-id',
+                    email: 'unconfirmed@example.com',
+                    email_confirmed_at: null,
+                }],
+            }),
+        } as Response);
+        // PUT to update password
+        mockFetch.mockResolvedValueOnce({
+            ok: true,
+            json: async () => ({ id: 'unconfirmed-user-id' }),
+        } as Response);
+
+        const response = await signup(request({
+            email: 'unconfirmed@example.com',
+            password: 'updated-password-1234',
+        }));
+
+        expect(response.status).toBe(200);
+        const json = await response.json();
+        expect(json).toMatchObject({
+            success: true,
+            unconfirmed: true,
+        });
+        // Verified that PUT /auth/v1/admin/users/unconfirmed-user-id was called with new password
+        const putCall = mockFetch.mock.calls.find(([url, opts]) =>
+            String(url).endsWith('/auth/v1/admin/users/unconfirmed-user-id') && (opts as RequestInit)?.method === 'PUT'
+        );
+        expect(putCall).toBeDefined();
+    });
+
+    it('resends OTP to an unconfirmed account', async () => {
+        allowRateLimit();
+        process.env.BREVO_API_KEY = 'test-brevo-key';
+        process.env.BREVO_SENDER_EMAIL = 'verified@example.com';
+        // Check user is unconfirmed
+        mockFetch.mockResolvedValueOnce({
+            ok: true,
+            json: async () => ({
+                users: [{ id: 'user-123', email: 'unconfirmed@example.com', email_confirmed_at: null }],
+            }),
+        } as Response);
+        // Brevo email send
+        mockFetch.mockResolvedValueOnce({ ok: true } as Response);
+
+        const response = await sendOtp(request({ email: 'unconfirmed@example.com' }));
+
+        expect(response.status).toBe(200);
+        expect(response.cookies.get('affinity-otp')).toBeDefined();
+    });
+
+    it('rejects sending OTP to an already confirmed account', async () => {
+        allowRateLimit();
+        mockFetch.mockResolvedValueOnce({
+            ok: true,
+            json: async () => ({
+                users: [{ id: 'user-123', email: 'already-done@example.com', email_confirmed_at: '2026-08-01T00:00:00Z' }],
+            }),
+        } as Response);
+
+        const response = await sendOtp(request({ email: 'already-done@example.com' }));
+
+        expect(response.status).toBe(400);
+        const json = await response.json();
+        expect(json.error).toBe('Account is already verified. Please sign in.');
+    });
+
+    it('confirms the user upon receiving a correct OTP with valid cookie', async () => {
         const email = 'staging.user@example.test';
         const code = '123456';
-        const secret = process.env.SUPABASE_SERVICE_ROLE_KEY!;
+        const secret = process.env.OTP_SIGNING_SECRET!;
         const token = createOtpToken({
             email,
             codeHash: createOtpHash(email, code, secret),
             timestamp: Date.now(),
         }, secret);
+
         allowRateLimit();
         mockFetch
             .mockResolvedValueOnce({
@@ -309,5 +419,35 @@ describe('signup and OTP confirmation', () => {
 
         expect(response.status).toBe(200);
         expect(mockFetch.mock.calls.some(([url]) => String(url).endsWith('/auth/v1/admin/users/staging-user-id'))).toBe(true);
+    });
+
+    it('rejects wrong OTP with HTTP 400', async () => {
+        const email = 'staging.user@example.test';
+        const code = '123456';
+        const secret = process.env.OTP_SIGNING_SECRET!;
+        const token = createOtpToken({
+            email,
+            codeHash: createOtpHash(email, code, secret),
+            timestamp: Date.now(),
+        }, secret);
+
+        allowRateLimit();
+
+        const response = await sendOtp(request({ email, otp: '999999' }, undefined, token));
+
+        expect(response.status).toBe(400);
+        const json = await response.json();
+        expect(json.error).toBe('Invalid code. Please try again.');
+    });
+
+    it('rejects tampered or forged OTP cookie', async () => {
+        const email = 'staging.user@example.test';
+        allowRateLimit();
+
+        const response = await sendOtp(request({ email, otp: '123456' }, undefined, 'forged-cookie-token'));
+
+        expect(response.status).toBe(400);
+        const json = await response.json();
+        expect(json.error).toBe('No OTP sent. Please request a new code.');
     });
 });

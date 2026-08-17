@@ -3,31 +3,31 @@
 import { useState, useEffect } from 'react';
 import { createBrowserClient } from '@/lib/supabase/client';
 import { getClients } from '@/lib/supabase/data-service';
-import { mockClients, type Client } from '@/lib/mock-data';
+import type { Client } from '@/lib/mock-data';
 import { useRouter } from 'next/navigation';
-import { Search, UserPlus, Phone } from 'lucide-react';
+import { Search, UserPlus, Phone, Users, Loader2 } from 'lucide-react';
 
 type FilterTab = 'All' | 'Active' | 'Archived';
 
 export default function ClientsPage() {
     const router = useRouter();
     const supabase = createBrowserClient();
-    const [clients, setClients] = useState<Client[]>(mockClients);
+    const [clients, setClients] = useState<Client[]>([]);
     const [loading, setLoading] = useState(true);
     const [search, setSearch] = useState('');
     const [filter, setFilter] = useState<FilterTab>('All');
 
     useEffect(() => {
         getClients(supabase)
-            .then((data) => { if (data.length > 0) setClients(data); })
-            .catch(() => {})
+            .then((data) => { setClients(data || []); })
+            .catch(() => { setClients([]); })
             .finally(() => setLoading(false));
     }, [supabase]);
 
     const filtered = clients.filter((c) => {
         const matchesFilter = filter === 'All' || c.status === filter;
         const q = search.toLowerCase();
-        const matchesSearch = !search || c.name.toLowerCase().includes(q) || c.occupation.toLowerCase().includes(q) || c.phone.includes(q);
+        const matchesSearch = !search || c.name.toLowerCase().includes(q) || (c.occupation && c.occupation.toLowerCase().includes(q)) || (c.phone && c.phone.includes(q));
         return matchesFilter && matchesSearch;
     });
 
@@ -39,7 +39,7 @@ export default function ClientsPage() {
             <div className="flex items-center justify-between mb-6">
                 <div>
                     <h1 className="text-2xl font-bold text-surface-900">Clients</h1>
-                    <p className="text-sm text-surface-400 mt-1">{clients.length} total clients</p>
+                    <p className="text-sm text-surface-400 mt-1">{loading ? 'Loading...' : `${clients.length} total clients`}</p>
                 </div>
                 <button
                     onClick={() => router.push('/clients/new')}
@@ -78,9 +78,29 @@ export default function ClientsPage() {
             {/* Client Cards */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {loading ? (
-                    <p className="text-sm text-surface-400 col-span-2 py-8 text-center">Loading...</p>
+                    <div className="col-span-2 flex items-center justify-center py-16">
+                        <Loader2 className="w-6 h-6 text-surface-400 animate-spin" />
+                    </div>
+                ) : clients.length === 0 ? (
+                    <div className="col-span-2 text-center py-16 px-4 bg-white rounded-2xl border border-surface-100 shadow-sm">
+                        <div className="w-14 h-14 rounded-2xl bg-primary-50 text-primary-600 flex items-center justify-center mx-auto mb-4">
+                            <Users className="w-7 h-7" />
+                        </div>
+                        <h3 className="text-base font-bold text-surface-900">No clients yet</h3>
+                        <p className="text-xs text-surface-400 mt-1 mb-6 max-w-sm mx-auto">
+                            Add your first client consultation to start recording fact-finds, financial analysis, and personalized reports.
+                        </p>
+                        <button
+                            onClick={() => router.push('/clients/new')}
+                            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary-600 hover:bg-primary-700 text-white font-semibold text-sm shadow-sm transition-all"
+                        >
+                            <UserPlus className="w-4 h-4" /> Add Your First Client
+                        </button>
+                    </div>
                 ) : filtered.length === 0 ? (
-                    <p className="text-sm text-surface-400 col-span-2 py-8 text-center">No clients found</p>
+                    <div className="col-span-2 text-center py-12 text-surface-400 text-sm bg-white rounded-2xl border border-surface-100">
+                        No clients match &ldquo;{search}&rdquo; in {filter.toLowerCase()} consultations.
+                    </div>
                 ) : (
                     filtered.map((c) => (
                         <div
@@ -99,11 +119,13 @@ export default function ClientsPage() {
                                             {c.status}
                                         </span>
                                     </div>
-                                    <p className="text-xs text-surface-400 mt-0.5 truncate">{c.occupation}</p>
-                                    <div className="flex items-center gap-1 mt-2 text-xs text-surface-500">
-                                        <Phone className="w-3 h-3" />
-                                        {c.phone}
-                                    </div>
+                                    <p className="text-xs text-surface-400 mt-0.5 truncate">{c.occupation || 'No occupation listed'}</p>
+                                    {c.phone && (
+                                        <div className="flex items-center gap-1 mt-2 text-xs text-surface-500">
+                                            <Phone className="w-3 h-3" />
+                                            {c.phone}
+                                        </div>
+                                    )}
                                 </div>
                             </div>
                         </div>

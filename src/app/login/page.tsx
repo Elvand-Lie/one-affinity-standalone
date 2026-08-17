@@ -1,15 +1,28 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, Suspense } from 'react';
 import { createBrowserClient } from '@/lib/supabase/client';
-import { useRouter } from 'next/navigation';
-import { Mail, Lock, LogIn, AlertCircle, Loader2, Shield, Eye, EyeOff } from 'lucide-react';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { Mail, Lock, LogIn, AlertCircle, Loader2, CheckCircle, Eye, EyeOff } from 'lucide-react';
 
 export default function LoginPage() {
+    return (
+        <Suspense fallback={
+            <div className="min-h-screen bg-gradient-to-br from-surface-50 via-primary-50/30 to-surface-100 flex items-center justify-center p-4">
+                <Loader2 className="w-6 h-6 text-surface-400 animate-spin" />
+            </div>
+        }>
+            <LoginForm />
+        </Suspense>
+    );
+}
+
+function LoginForm() {
     const router = useRouter();
+    const searchParams = useSearchParams();
     const supabase = createBrowserClient();
 
-    const [email, setEmail] = useState('');
+    const [email, setEmail] = useState(() => searchParams.get('email') || '');
     const [password, setPassword] = useState('');
     const [confirmPassword, setConfirmPassword] = useState('');
     const [showPassword, setShowPassword] = useState(false);
@@ -17,7 +30,11 @@ export default function LoginPage() {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
     const [mode, setMode] = useState<'login' | 'signup' | 'reset'>('login');
-    const [message, setMessage] = useState('');
+    const [message, setMessage] = useState(() =>
+        searchParams.get('verified') === 'true'
+            ? 'Email verified successfully! Please sign in with your credentials.'
+            : ''
+    );
 
     const handleResetRequest = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -46,6 +63,13 @@ export default function LoginPage() {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
 
         if (error) {
+            const errLower = error.message?.toLowerCase() || '';
+            if (errLower.includes('email not confirmed') || errLower.includes('not confirmed')) {
+                // Unconfirmed user attempting to log in -> send OTP and redirect to /verify
+                sessionStorage.setItem('signup_password', password);
+                router.push(`/verify?email=${encodeURIComponent(email)}`);
+                return;
+            }
             setError(error.message);
             setLoading(false);
         } else {
@@ -54,11 +78,6 @@ export default function LoginPage() {
             if (user && !user.email_confirmed_at) {
                 await supabase.auth.signOut();
                 // Send OTP and redirect to verify
-                await fetch('/api/send-otp', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ email }),
-                });
                 sessionStorage.setItem('signup_password', password);
                 router.push(`/verify?email=${encodeURIComponent(email)}`);
                 return;
@@ -98,6 +117,18 @@ export default function LoginPage() {
         }
     };
 
+    const handleResendToVerify = (e: React.MouseEvent) => {
+        e.preventDefault();
+        if (!email) {
+            setError('Please enter your email address first.');
+            return;
+        }
+        if (password) {
+            sessionStorage.setItem('signup_password', password);
+        }
+        router.push(`/verify?email=${encodeURIComponent(email)}`);
+    };
+
     return (
         <div className="min-h-screen bg-gradient-to-br from-surface-50 via-primary-50/30 to-surface-100 flex items-center justify-center p-4">
             <div className="w-full max-w-md">
@@ -118,20 +149,31 @@ export default function LoginPage() {
                             ? 'Sign in to access your consultations'
                             : mode === 'signup'
                                 ? 'Sign up to get started'
-                                : 'Enter your email and we\u2019ll send you a reset link'
+                                : 'Enter your email and we’ll send you a reset link'
                         }
                     </p>
 
                     {error && (
-                        <div className="flex items-center gap-2 p-3 rounded-xl bg-red-50 border border-red-100 text-red-600 text-sm mb-4">
-                            <AlertCircle className="w-4 h-4 flex-shrink-0" />
-                            {error}
+                        <div className="flex flex-col gap-1 p-3 rounded-xl bg-red-50 border border-red-100 text-red-600 text-sm mb-4">
+                            <div className="flex items-center gap-2">
+                                <AlertCircle className="w-4 h-4 flex-shrink-0" />
+                                <span>{error}</span>
+                            </div>
+                            {mode === 'login' && (
+                                <button
+                                    type="button"
+                                    onClick={handleResendToVerify}
+                                    className="text-xs text-primary-600 hover:text-primary-800 font-semibold underline text-left mt-1 ml-6 cursor-pointer"
+                                >
+                                    Haven&apos;t verified your email yet? Enter verification code →
+                                </button>
+                            )}
                         </div>
                     )}
 
                     {message && (
                         <div className="flex items-center gap-2 p-3 rounded-xl bg-emerald-50 border border-emerald-100 text-emerald-600 text-sm mb-4">
-                            <Mail className="w-4 h-4 flex-shrink-0" />
+                            <CheckCircle className="w-4 h-4 flex-shrink-0" />
                             {message}
                         </div>
                     )}
@@ -169,7 +211,7 @@ export default function LoginPage() {
                                     onChange={(e) => setPassword(e.target.value)}
                                     placeholder="••••••••"
                                     required
-                                    minLength={6}
+                                    minLength={8}
                                     className="w-full pl-10 pr-10 py-3 rounded-xl border border-surface-200 bg-surface-50 text-sm placeholder:text-surface-400 focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-400 transition-all"
                                 />
                                 <button
@@ -181,7 +223,14 @@ export default function LoginPage() {
                                 </button>
                             </div>
                             {mode === 'login' && (
-                                <div className="flex justify-end mt-1.5">
+                                <div className="flex justify-between items-center mt-1.5">
+                                    <button
+                                        type="button"
+                                        onClick={handleResendToVerify}
+                                        className="text-xs text-surface-400 hover:text-surface-600 transition-colors cursor-pointer"
+                                    >
+                                        Verify email code
+                                    </button>
                                     <button
                                         type="button"
                                         onClick={() => { setMode('reset'); setError(''); setMessage(''); }}
@@ -207,7 +256,7 @@ export default function LoginPage() {
                                         onChange={(e) => setConfirmPassword(e.target.value)}
                                         placeholder="••••••••"
                                         required
-                                        minLength={6}
+                                        minLength={8}
                                         className="w-full pl-10 pr-10 py-3 rounded-xl border border-surface-200 bg-surface-50 text-sm placeholder:text-surface-400 focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-400 transition-all"
                                     />
                                     <button

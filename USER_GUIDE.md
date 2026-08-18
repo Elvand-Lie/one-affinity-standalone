@@ -68,6 +68,11 @@ The platform includes self-service account registration, email verification, and
 - **Unauthenticated visitors:** Directed to the public landing page (`/landing` or `/`).
 - **Authenticated advisors:** Automatically redirected to the advisor dashboard (`/dashboard`).
 
+> **Demo Account**  
+> Email: `demo.oneaffinity@example.com`  
+> Password: `DemoAdvisor2026!Staging`  
+> *Note: password uses **Advisor**, not **Adviser**.*
+
 ---
 
 ### 2.2 New Advisor Registration Flow
@@ -115,6 +120,8 @@ If an advisor forgets their password:
 4. Click the link in the email. You will be redirected back to the staging application at `https://one-affinity-staging.vercel.app/reset-password`.
 5. Enter your **New Password** (minimum 6 characters) and click **Update Password**.
 6. After saving, sign in with your updated password on `/login`.
+
+> **Staging note:** Repeated password-reset email requests may be temporarily rate-limited by Supabase's staging/free email service. The reset redirect itself is configured to return to the staging application correctly.
 
 ---
 
@@ -593,7 +600,28 @@ The public landing page (`https://one-affinity-staging.vercel.app`) serves prosp
 
 ---
 
-## 9. Advisor Testing & Demonstration Walkthrough Checklist
+## 9. Recent Client-Requested Changes & Stability Improvements
+
+### Recent Client-Requested Changes
+* **3 requested AI functions completed:** Grounded recruitment assistant on landing page, authenticated SOP-only AI assistant, and integer-formatted 3-tone follow-up message generator.
+* **manual/full DOB entry:** Streamlined manual `DDMMYYYY` / `DD/MM/YYYY` date text entry with calendar validation and automatic age computation.
+* **client NRIC removed from client-facing flow:** Removed NRIC/FIN identity collection from onboarding, profile, fact-find, and consultation reports.
+* **PDF/WhatsApp report sharing:** Vector PDF generation rendered in-browser with native mobile Web Share and desktop WhatsApp Web links.
+
+### Additional Stability Improvements
+* **stuck/unverified-account recovery:** Resend code pathways and error handling for pending email verifications.
+* **fake/mock clients removed from fresh accounts:** Brand new accounts cleanly start with zero clients.
+* **proper empty-client state:** Added clean empty states across the dashboard and client directories.
+* **account/client separation fixes:** Row-Level Security ensuring strict multi-tenant data isolation per advisor.
+* **OTP staging setup:** Reliable 6-digit verification code delivery via Brevo transactional email.
+* **password-reset localhost redirect fixed:** Custom domain configuration redirecting recovery links to staging domain.
+* **AI Markdown/table rendering fixed:** Safe markdown rendering supporting formatted tables and lists.
+* **SOP multi-turn `Invalid request body` fixed:** Asymmetric history sanitization bounding multi-turn chat context.
+* **AI currency formatting fixed:** Deterministic rounding and formatting of currency values into integer strings prior to prompt construction.
+
+---
+
+## 10. Advisor Testing & Demonstration Walkthrough Checklist
 
 Follow this 10-point checklist during platform testing and client demonstrations:
 

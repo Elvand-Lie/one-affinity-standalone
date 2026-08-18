@@ -108,10 +108,12 @@ To create a fresh advisor account for testing:
 ### 2.5 Password Recovery & Reset Flow (`/reset-password`)
 If an advisor forgets their password:
 
-```
-[Sign-In Page] ──> Click "Forgot password?" ──> Enter Email ──> Receive Supabase Recovery Email
-                                                                             │
-[Advisor Dashboard] <── Enter New Password & Save <── Redirected to /reset-password
+```text
+[Sign-In Page] → Forgot Password → Email → Reset Password
+                                             ↓
+                                      Set New Password
+                                             ↓
+                                        [Login Page]
 ```
 
 1. On the `/login` page, click **Forgot password?**.
@@ -437,7 +439,7 @@ The **Report Tab** is the presentation view for client discussions.
 
 ### 5.6 Report Deliverables & WhatsApp Sharing
 
-1. **Export PDF:** Click **Export PDF** to generate a formatted multi-page vector PDF report directly in the browser with no server latency.
+1. **Export PDF:** Click **Export PDF** to generate a formatted multi-page PDF report directly in the browser without requiring server-side PDF generation.
 2. **Share via WhatsApp:**
    - **On Mobile Devices:** Uses the native Web Share interface to share the PDF file directly into WhatsApp or other messaging apps.
    - **On Desktop:** Downloads the PDF and opens a WhatsApp Web conversation with a pre-filled summary text.

@@ -52,22 +52,48 @@ export default function ClientDetailPage({ params }: { params: Promise<{ id: str
     };
 
     useEffect(() => {
-        // Resolve the logged-in consultant's display name (real data, per-user).
+        // Resolve the logged-in consultant's display name from canonical advisor_profiles
         (async () => {
             try {
                 const { data: { user } } = await supabase.auth.getUser();
                 if (user) {
+                    // Priority 1: advisor_profiles.full_name
+                    const { data: prof } = await supabase
+                        .from('advisor_profiles')
+                        .select('full_name, preferred_name')
+                        .eq('user_id', user.id)
+                        .single();
+
+                    if (prof?.full_name?.trim()) {
+                        setConsultantName(prof.full_name.trim());
+                        return;
+                    }
+
+                    // Priority 2: user_metadata full_name
                     const meta = (user.user_metadata || {}) as Record<string, unknown>;
                     const metaName = (meta.full_name || meta.name || meta.display_name) as string | undefined;
-                    let name = metaName?.trim();
-                    if (!name && user.email) {
-                        // Derive a readable name from the email local-part, e.g. "james.lee" -> "James Lee"
-                        name = user.email.split('@')[0]
+                    if (metaName?.trim()) {
+                        setConsultantName(metaName.trim());
+                        return;
+                    }
+
+                    // Priority 3: advisor_profiles.preferred_name
+                    if (prof?.preferred_name?.trim()) {
+                        setConsultantName(prof.preferred_name.trim());
+                        return;
+                    }
+
+                    // Priority 4: Readable derived name from email
+                    if (user.email) {
+                        const derivedName = user.email.split('@')[0]
                             .replace(/[._-]+/g, ' ')
                             .replace(/\b\w/g, (ch) => ch.toUpperCase())
                             .trim();
+                        if (derivedName) {
+                            setConsultantName(derivedName);
+                            return;
+                        }
                     }
-                    if (name) setConsultantName(name);
                 }
             } catch { /* keep default */ }
         })();

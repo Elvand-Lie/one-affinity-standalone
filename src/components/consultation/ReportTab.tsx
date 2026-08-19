@@ -599,13 +599,13 @@ export default function ReportTab({ client, snapshot, analysis, consultantNotes,
                     <div className="space-y-3">
                         <h4 className="text-sm font-semibold text-surface-700 flex items-center gap-2">
                             <TrendingUp className="w-4 h-4 text-surface-400" />
-                            Corpus Calculation
+                            Retirement Goal Calculation
                         </h4>
                         <div className="space-y-2.5">
                             {[
                                 { label: 'Monthly Retirement Income (PV)', value: formatCurrency(analysis.retirement.monthlyRetirementIncome) },
                                 { label: 'Inflation-Adjusted (FV)', value: formatCurrency(Math.round(gaps.retirementBreakdown.monthlyIncomeAdjusted)) },
-                                { label: 'Total Corpus Needed', value: formatCurrency(gaps.retirementBreakdown.totalCorpusNeeded), bold: true },
+                                { label: 'Total Retirement Amount Needed', value: formatCurrency(gaps.retirementBreakdown.totalCorpusNeeded), bold: true },
                                 { label: 'Current Investable Assets', value: formatCurrency(gaps.currentInvestableAssets) },
                             ].map((item) => (
                                 <div key={item.label} className={`flex justify-between items-center py-1.5 border-b border-surface-50 ${item.bold ? 'font-bold' : ''}`}>
@@ -722,7 +722,7 @@ export default function ReportTab({ client, snapshot, analysis, consultantNotes,
                     <p className="text-xs text-surface-400">
                         Inflation: {analysis.retirement.inflationRate}% p.a. · ROI: {analysis.retirement.roiRate}% p.a. ·
                         Desired retirement income: {formatCurrency(analysis.retirement.monthlyRetirementIncome)}/mth.
-                        Corpus uses Present Value of Annuity formula: PV = PMT × [(1 − (1+r)⁻ⁿ) / r].
+                        Retirement goal uses Present Value of Annuity formula: PV = PMT × [(1 − (1+r)⁻ⁿ) / r].
                     </p>
                 </div>
             </Card>
@@ -941,7 +941,7 @@ export default function ReportTab({ client, snapshot, analysis, consultantNotes,
                             <p className="text-sm text-surface-500 mt-1">
                                 {gaps.retirementGap > 0
                                     ? `You need to accumulate ${formatCurrency(gaps.retirementBreakdown.totalCorpusNeeded)} for retirement but currently have ${formatCurrency(gaps.currentInvestableAssets)} in investable assets — a shortfall of ${formatCurrency(gaps.retirementGap)}. Start setting aside ${formatCurrency(Math.round(recommendedBudget))}/mth at ${analysis.retirement.roiRate}% ROI across CPF top-ups, regular savings plans, and diversified investments to retire comfortably by age ${analysis.retirement.targetRetirementAge}.`
-                                    : `You're on track for retirement with ${formatCurrency(gaps.currentInvestableAssets)} against a needed corpus of ${formatCurrency(gaps.retirementBreakdown.totalCorpusNeeded)}. Continue investing and review your portfolio annually.`
+                                    : `You're on track for retirement with ${formatCurrency(gaps.currentInvestableAssets)} against a total retirement amount needed of ${formatCurrency(gaps.retirementBreakdown.totalCorpusNeeded)}. Continue investing and review your portfolio annually.`
                                 }
                             </p>
                         </div>

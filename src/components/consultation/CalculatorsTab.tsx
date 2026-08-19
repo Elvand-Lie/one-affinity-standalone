@@ -371,10 +371,10 @@ function CPFProjectionCalc() {
 
 function HDBAffordabilityCalc() {
     const [combinedIncome, setCombinedIncome] = useState(8000);
-    const [existingDebt, setExistingDebt] = useState(500);
     const [cashCpfSavings, setCashCpfSavings] = useState(80000);
     const [interestRate, setInterestRate] = useState(2.6);
     const [loanTerm, setLoanTerm] = useState(25);
+    const existingDebt = 0;
 
     const result = useMemo(() => {
         // HDB loan: Mortgage Servicing Ratio (MSR) cap = 30% of gross monthly income.
@@ -399,13 +399,12 @@ function HDBAffordabilityCalc() {
         const loanNeeded = maxPropertyPrice - requiredDownpayment;
 
         return { maxMonthlyRepayment, maxLoan, maxPropertyPrice, requiredDownpayment, loanNeeded, limitedBySavings: priceFromSavings < priceFromLoan };
-    }, [combinedIncome, existingDebt, cashCpfSavings, interestRate, loanTerm]);
+    }, [combinedIncome, cashCpfSavings, interestRate, loanTerm]);
 
     return (
         <div className="space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <InputField label="Combined Monthly Income" value={combinedIncome} onChange={setCombinedIncome} prefix="$" />
-                <InputField label="Existing Monthly Debt" value={existingDebt} onChange={setExistingDebt} prefix="$" />
                 <InputField label="Cash + CPF for Purchase" value={cashCpfSavings} onChange={setCashCpfSavings} prefix="$" />
                 <InputField label="Loan Interest Rate" value={interestRate} onChange={setInterestRate} suffix="%" />
                 <InputField label="Loan Term" value={loanTerm} onChange={setLoanTerm} suffix="yrs" />
@@ -420,7 +419,7 @@ function HDBAffordabilityCalc() {
                 {result.limitedBySavings
                     ? 'Your affordability is currently limited by available cash/CPF for the downpayment.'
                     : 'Your affordability is currently limited by the loan repayment cap.'}
-                {' '}Estimate only. Uses MSR 30%, TDSR 55%, and HDB loan LTV 75%. Actual eligibility depends on HDB/bank
+                {' '}Estimate only (assumes no existing monthly debt obligations). Uses MSR 30%, TDSR 55%, and HDB loan LTV 75%. Actual eligibility depends on HDB/bank
                 assessment, income stability, and property valuation.
             </p>
         </div>

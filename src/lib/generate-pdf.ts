@@ -1,4 +1,4 @@
-const AP_LOGO_WHITE_BASE64 = 'data:image/png;base64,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';
+const AP_LOGO_ICON_BASE64 = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQAAAAEACAIAAAADT/FBAAAACXBIWXMAAAsTAAALEwEAmpwYAAAAB3RJTUUH6AgSEwsS3ErmyAAAAB1pVFh0Q29tbWVudAAAAAAAQ3JlYXRlZCB3aXRoIEdJTVBkLmhoAAASmElEQVR42u3de3hUZd3H8e/snJmTZM4kcyGQcAkBhBAhhFwJ4SZcq6Jtq7VaWy/V2mrr1aq12mqt1Vbrttq1Vmu12mrrvdbaWltd12qrq2vxgiJeEDGQm5CQQCD3yGQyZ+bM7h8ZBBFkksycmf38fn3e+3t++eU5Z847Z34z5z2/8ztgGYZhmB60rAMYhmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEYgmEF2a4sD/A7kPmA8AAAAASUVORK5CYII=';
 
 import jsPDF from 'jspdf';
 import { Client, FinancialSnapshot, NeedsAnalysis } from './mock-data';
@@ -6,6 +6,7 @@ import {
     calculateGaps,
     calculateNetWorth,
     calculateCashFlow,
+    calculateRecommendedBudget,
     calculateRecommendedBudgetAtRates,
     calculateCPFRetirementStatus,
     totalAnnualIncome,
@@ -18,23 +19,19 @@ import {
 
 // ─── Color palette ──────────────────────────────────────────────────────────
 const C = {
-    primary: [30, 58, 138] as const,
-    primaryLight: [59, 130, 246] as const,
-    accent: [99, 102, 241] as const,
-    dark: [15, 23, 42] as const,
-    body: [51, 65, 85] as const,
-    muted: [100, 116, 139] as const,
-    light: [241, 245, 249] as const,
+    primary: [30, 58, 138] as const,       // One Affinity Deep Navy
+    primaryLight: [59, 130, 246] as const,  // Slate Blue Accent
+    accent: [79, 70, 229] as const,        // Indigo Accent
+    dark: [15, 23, 42] as const,          // Slate 900
+    body: [51, 65, 85] as const,          // Slate 700
+    muted: [100, 116, 139] as const,      // Slate 500
+    light: [248, 250, 252] as const,      // Slate 50
     white: [255, 255, 255] as const,
     red: [220, 38, 38] as const,
     green: [22, 163, 74] as const,
     amber: [217, 119, 6] as const,
+    orange: [234, 88, 12] as const,
     divider: [226, 232, 240] as const,
-    orange: [249, 115, 22] as const,
-    yellow: [245, 158, 11] as const,
-    teal: [20, 184, 166] as const,
-    pink: [236, 72, 153] as const,
-    violet: [139, 92, 246] as const,
 };
 type RGB = readonly [number, number, number];
 
@@ -51,24 +48,37 @@ function hr(doc: jsPDF, y: number, x1: number, x2: number) {
     doc.line(x1, y, x2, y);
 }
 
-function sectionTitle(doc: jsPDF, title: string, y: number, margin: number, pw: number): number {
+function sectionHeader(doc: jsPDF, title: string, y: number, margin: number, pw: number): number {
     doc.setFillColor(C.primary[0], C.primary[1], C.primary[2]);
-    doc.roundedRect(margin, y, 3, 11, 1, 1, 'F');
-    font(doc, 'bold', 13, C.primary);
-    doc.text(title, margin + 7, y + 8);
-    hr(doc, y + 13, margin, pw - margin);
-    return y + 18;
+    doc.rect(margin, y, 3.5, 9, 'F');
+    font(doc, 'bold', 11, C.primary);
+    doc.text(title.toUpperCase(), margin + 7, y + 7);
+    hr(doc, y + 11, margin, pw - margin);
+    return y + 16;
 }
 
-function miniCard(doc: jsPDF, x: number, y: number, w: number, h: number, label: string, value: string, accent: RGB) {
-    doc.setFillColor(C.light[0], C.light[1], C.light[2]);
-    doc.roundedRect(x, y, w, h, 2, 2, 'F');
-    doc.setFillColor(accent[0], accent[1], accent[2]);
-    doc.roundedRect(x, y, w, 3, 1.5, 1.5, 'F');
-    font(doc, 'normal', 8, C.muted);
-    doc.text(label, x + 4, y + 11);
-    font(doc, 'bold', 13, C.dark);
-    doc.text(value, x + 4, y + 19);
+function tRow(doc: jsPDF, cells: string[], xs: number[], y: number, isHeader: boolean, isHighlight: boolean, x0: number, x1: number): number {
+    const w = x1 - x0;
+    if (isHeader) {
+        doc.setFillColor(C.primary[0], C.primary[1], C.primary[2]);
+        doc.rect(x0, y - 4, w, 8, 'F');
+        font(doc, 'bold', 8.5, C.white);
+    } else if (isHighlight) {
+        doc.setFillColor(241, 245, 249);
+        doc.rect(x0, y - 4, w, 8, 'F');
+        font(doc, 'bold', 8.5, C.dark);
+    } else {
+        font(doc, 'normal', 8.5, C.body);
+    }
+    cells.forEach((c, i) => {
+        const align = (i === cells.length - 1 && cells.length > 2) || (i === 1 && cells.length === 2) ? 'right' as const : 'left' as const;
+        if (align === 'right') {
+            doc.text(c, xs[i], y + 1.5, { align: 'right' });
+        } else {
+            doc.text(c, xs[i], y + 1.5);
+        }
+    });
+    return y + 8;
 }
 
 function drawDonut(
@@ -79,91 +89,83 @@ function drawDonut(
     innerR: number,
     segments: { pct: number; color: RGB; label: string; value: string }[]
 ) {
-    let startAngle = -Math.PI / 2;
+    const baseColor = segments[0]?.color || C.amber;
+    doc.setFillColor(baseColor[0], baseColor[1], baseColor[2]);
+    doc.circle(cx, cy, outerR, 'F');
 
-    segments.forEach((seg) => {
-        if (seg.pct <= 0) return;
-        const sweep = (seg.pct / 100) * 2 * Math.PI;
-        const steps = Math.max(40, Math.ceil(sweep * 30));
-        doc.setFillColor(seg.color[0], seg.color[1], seg.color[2]);
-        doc.setDrawColor(seg.color[0], seg.color[1], seg.color[2]);
-        doc.setLineWidth(0.1);
+    if (segments.length > 1 && segments[1].pct > 0) {
+        const surplusPct = Math.min(100, Math.max(0, segments[1].pct));
+        const surplusColor = segments[1].color;
+        doc.setFillColor(surplusColor[0], surplusColor[1], surplusColor[2]);
 
-        for (let i = 0; i < steps; i++) {
-            const a1 = startAngle + (i / steps) * sweep;
-            const a2 = startAngle + ((i + 1) / steps) * sweep;
-            const ox1 = cx + Math.cos(a1) * outerR;
-            const oy1 = cy + Math.sin(a1) * outerR;
-            const ox2 = cx + Math.cos(a2) * outerR;
-            const oy2 = cy + Math.sin(a2) * outerR;
-            const ix1 = cx + Math.cos(a1) * innerR;
-            const iy1 = cy + Math.sin(a1) * innerR;
-            const ix2 = cx + Math.cos(a2) * innerR;
-            const iy2 = cy + Math.sin(a2) * innerR;
-            doc.triangle(ox1, oy1, ox2, oy2, ix1, iy1, 'FD');
-            doc.triangle(ox2, oy2, ix2, iy2, ix1, iy1, 'FD');
+        const startAngle = -Math.PI / 2;
+        const totalAngle = (surplusPct / 100) * 2 * Math.PI;
+
+        const steps = 36;
+        const wedgePts: { x: number; y: number }[] = [{ x: cx, y: cy }];
+        for (let i = 0; i <= steps; i++) {
+            const a = startAngle + (totalAngle * i) / steps;
+            wedgePts.push({
+                x: cx + outerR * Math.cos(a),
+                y: cy + outerR * Math.sin(a),
+            });
         }
-        startAngle += sweep;
-    });
+        for (let i = 1; i < wedgePts.length - 1; i++) {
+            doc.triangle(cx, cy, wedgePts[i].x, wedgePts[i].y, wedgePts[i + 1].x, wedgePts[i + 1].y, 'F');
+        }
+    }
 
-    doc.setFillColor(C.white[0], C.white[1], C.white[2]);
-    doc.circle(cx, cy, innerR - 0.3, 'F');
+    doc.setFillColor(255, 255, 255);
+    doc.circle(cx, cy, innerR, 'F');
 }
 
-function drawBar(doc: jsPDF, x: number, y: number, w: number, h: number, pct: number, color: RGB) {
-    doc.setFillColor(C.light[0], C.light[1], C.light[2]);
-    doc.roundedRect(x, y, w, h, 1, 1, 'F');
-    const fw = Math.min(pct / 100, 1) * w;
-    if (fw > 0) {
+function drawBar(
+    doc: jsPDF,
+    x: number,
+    y: number,
+    maxW: number,
+    h: number,
+    pct: number,
+    color: RGB
+) {
+    doc.setFillColor(C.divider[0], C.divider[1], C.divider[2]);
+    doc.rect(x, y, maxW, h, 'F');
+
+    const fillW = Math.max(0, Math.min(maxW, (maxW * pct) / 100));
+    if (fillW > 0) {
         doc.setFillColor(color[0], color[1], color[2]);
-        doc.roundedRect(x, y, fw, h, 1, 1, 'F');
+        doc.rect(x, y, fillW, h, 'F');
     }
-}
-
-function tRow(doc: jsPDF, cells: string[], xs: number[], y: number, bold: boolean, highlight: boolean, x0: number, x1: number): number {
-    const w = x1 - x0;
-    if (highlight) {
-        doc.setFillColor(C.light[0], C.light[1], C.light[2]);
-        doc.rect(x0, y - 4.5, w, 9, 'F');
-        font(doc, 'bold', 9, C.dark);
-    } else if (bold) {
-        doc.setFillColor(C.primary[0], C.primary[1], C.primary[2]);
-        doc.roundedRect(x0, y - 4.5, w, 9, 1.5, 1.5, 'F');
-        font(doc, 'bold', 9, C.white);
-    } else {
-        font(doc, 'normal', 9, C.body);
-    }
-    cells.forEach((c, i) => {
-        const align = i === cells.length - 1 ? 'right' as const : 'left' as const;
-        if (align === 'right') doc.text(c, xs[i], y, { align: 'right' });
-        else doc.text(c, xs[i], y);
-    });
-    return y + 9;
 }
 
 function drawPageHeader(doc: jsPDF, clientName: string, dateStr: string, consultantName: string, pw: number, m: number) {
+    // White header background
+    doc.setFillColor(255, 255, 255);
+    doc.rect(0, 0, pw, 26, 'F');
+
+    // Top primary accent bar (2.5mm height)
     doc.setFillColor(C.primary[0], C.primary[1], C.primary[2]);
-    doc.rect(0, 0, pw, 38, 'F');
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    doc.setGState(new (doc as any).GState({ opacity: 0.12 }));
-    doc.setFillColor(59, 130, 246);
-    doc.circle(pw - 10, 5, 35, 'F');
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    doc.setGState(new (doc as any).GState({ opacity: 1 }));
+    doc.rect(0, 0, pw, 2.5, 'F');
 
-    // Render canonical logo
+    // Logo on top-left
     try {
-        doc.addImage(AP_LOGO_WHITE_BASE64, 'PNG', m, 7, 24, 24);
-    } catch { /* fallback if image add fails */ }
+        doc.addImage(AP_LOGO_ICON_BASE64, 'PNG', m, 5.5, 14, 14);
+    } catch { /* fallback if image fails */ }
 
-    const textLeft = m + 28;
-    font(doc, 'bold', 18, C.white);
-    doc.text('Financial Consultation Report', textLeft, 15);
-    font(doc, 'normal', 9.5, [170, 200, 255]);
-    doc.text(`Prepared for ${clientName}  ·  ${dateStr}`, textLeft, 24);
-    font(doc, 'normal', 8, [130, 170, 240]);
-    const advisorText = consultantName.trim() ? `Advisor: ${consultantName.trim()}  ·  ` : '';
-    doc.text(`${advisorText}One Affinity Advisory Platform  ·  Confidential`, textLeft, 31);
+    font(doc, 'bold', 11, C.primary);
+    doc.text('ONE AFFINITY', m + 17, 12);
+    font(doc, 'normal', 7.5, C.muted);
+    doc.text('Advisory Workspace', m + 17, 16.5);
+
+    // Title & Metadata on top-right
+    font(doc, 'bold', 12, C.primary);
+    doc.text('Financial Consultation Report', pw - m, 12, { align: 'right' });
+    font(doc, 'normal', 8, C.muted);
+    const advisorText = consultantName.trim() ? `Advisor: ${consultantName.trim()}` : 'Financial Advisor';
+    doc.text(`Prepared for ${clientName}  ·  ${dateStr}  ·  ${advisorText}  ·  Confidential`, pw - m, 17, { align: 'right' });
+
+    // Thin bottom divider
+    hr(doc, 23.5, m, pw - m);
 }
 
 // ─── Main export ────────────────────────────────────────────────────────────
@@ -187,14 +189,23 @@ export function generatePDFReport(
     const cashFlow = calculateCashFlow(snapshot);
     const dateStr = new Date().toLocaleDateString('en-SG', { day: 'numeric', month: 'long', year: 'numeric' });
 
-    // Annual cash flow figures
-    const income = totalAnnualIncome(snapshot);
-    const expenses = totalAnnualExpenses(snapshot);
-    const netSavings = income - expenses;
-    const surplusPct = cashFlow.surplusPercent;
-    const expensePct = income > 0 ? (expenses / income) * 100 : 0;
+    // Figures
+    const annualIncome = totalAnnualIncome(snapshot);
+    const annualExpenses = totalAnnualExpenses(snapshot);
+    const monthlyIncome = Math.round(annualIncome / 12);
+    const monthlyExpenses = Math.round(annualExpenses / 12);
+    const netMonthlySavings = monthlyIncome - monthlyExpenses;
+    const annualNetSavings = annualIncome - annualExpenses;
+
     const totalDebt = sumLiabilities(snapshot);
     const totalAssets = sumAssets(snapshot);
+
+    const selectedRoi = analysis.retirement.roiRate || 5;
+    const selectedMonthlySavings = calculateRecommendedBudget(
+        Math.max(0, gaps.retirementGap),
+        gaps.retirementBreakdown.yearsToRetirement,
+        selectedRoi
+    );
 
     let y = 0;
 
@@ -202,383 +213,518 @@ export function generatePDFReport(
     // PAGE 1: CLIENT OVERVIEW & EXECUTIVE SUMMARY
     // ═══════════════════════════════════════════════════════════════════════════
     drawPageHeader(doc, client.name, dateStr, consultantName, pw, m);
-    y = 46;
+    y = 31;
 
-    // ── Client Overview
-    y = sectionTitle(doc, 'CLIENT OVERVIEW & PROFILE', y, m, pw);
+    y = sectionHeader(doc, 'Client Overview & Profile', y, m, pw);
 
-    const colW = cw / 3;
-    const c1 = m, c2 = m + colW, c3 = m + colW * 2;
+    const colW = cw / 2;
+    const col1X = m;
+    const col2X = m + colW;
 
-    font(doc, 'normal', 9, C.muted);
-    doc.text('Name', c1, y);
-    font(doc, 'bold', 10, C.dark);
-    doc.text(client.name, c1, y + 6);
+    font(doc, 'normal', 8, C.muted);
+    doc.text('Client Name', col1X, y);
+    font(doc, 'bold', 9.5, C.dark);
+    doc.text(client.name, col1X, y + 4.5);
 
-    font(doc, 'normal', 9, C.muted);
-    doc.text('Date of Birth', c2, y);
-    font(doc, 'bold', 10, C.dark);
-    doc.text(`${new Date(client.dob).toLocaleDateString('en-SG', { day: '2-digit', month: 'short', year: 'numeric' })} (${age}y)`, c2, y + 6);
+    font(doc, 'normal', 8, C.muted);
+    doc.text('Phone Number', col2X, y);
+    font(doc, 'bold', 9.5, C.dark);
+    doc.text(client.phone || 'N/A', col2X, y + 4.5);
 
-    font(doc, 'normal', 9, C.muted);
-    doc.text('Gender', c3, y);
-    font(doc, 'bold', 10, C.dark);
-    doc.text(client.gender, c3, y + 6);
+    y += 11;
 
-    y += 14;
+    font(doc, 'normal', 8, C.muted);
+    doc.text('Date of Birth & Age', col1X, y);
+    font(doc, 'bold', 9.5, C.dark);
+    const dobFormatted = new Date(client.dob).toLocaleDateString('en-SG', { day: '2-digit', month: 'short', year: 'numeric' });
+    doc.text(`${dobFormatted} (${age} years old)`, col1X, y + 4.5);
 
-    font(doc, 'normal', 9, C.muted);
-    doc.text('Phone', c1, y);
-    font(doc, 'bold', 10, C.dark);
-    doc.text(client.phone, c1, y + 6);
+    font(doc, 'normal', 8, C.muted);
+    doc.text('Occupation & Employment', col2X, y);
+    font(doc, 'bold', 9.5, C.dark);
+    doc.text(`${client.occupation || 'N/A'} (${client.employmentType || 'Employed'})`, col2X, y + 4.5);
 
-    font(doc, 'normal', 9, C.muted);
-    doc.text('Occupation', c2, y);
-    font(doc, 'bold', 10, C.dark);
-    doc.text(client.occupation || 'N/A', c2, y + 6);
+    y += 11;
 
-    font(doc, 'normal', 9, C.muted);
-    doc.text('Marital Status', c3, y);
-    font(doc, 'bold', 10, C.dark);
-    doc.text(`${client.maritalStatus} · ${client.dependants} dep`, c3, y + 6);
+    font(doc, 'normal', 8, C.muted);
+    doc.text('Marital Status & Dependants', col1X, y);
+    font(doc, 'bold', 9.5, C.dark);
+    doc.text(`${client.maritalStatus} · ${client.dependants} dependant(s)`, col1X, y + 4.5);
 
-    y += 18;
+    font(doc, 'normal', 8, C.muted);
+    doc.text('Gender & Smoking Status', col2X, y);
+    font(doc, 'bold', 9.5, C.dark);
+    doc.text(`${client.gender} · ${client.smoker ? 'Smoker' : 'Non-Smoker'}`, col2X, y + 4.5);
 
-    // -- Financial Overview -- 4 mini-cards
-    y = sectionTitle(doc, 'EXECUTIVE FINANCIAL SUMMARY', y, m, pw);
-    const cardW = (cw - 12) / 4;
-    const cardH = 24;
-    const cards = [
-        { label: 'Net Worth', value: formatCurrency(netWorth.netWorth), color: C.teal },
-        { label: 'Annual Income', value: formatCurrency(income), color: C.primaryLight },
-        { label: 'Annual Expenses', value: formatCurrency(expenses), color: C.amber },
-        { label: 'Net Cash Flow', value: formatCurrency(netSavings), color: C.green },
+    y += 15;
+
+    // Horizontal Executive Summary Row (4 columns)
+    y = sectionHeader(doc, 'Executive Financial Summary', y, m, pw);
+
+    const sumBoxH = 18;
+    doc.setFillColor(C.light[0], C.light[1], C.light[2]);
+    doc.rect(m, y, cw, sumBoxH, 'F');
+    doc.setDrawColor(C.divider[0], C.divider[1], C.divider[2]);
+    doc.setLineWidth(0.3);
+    doc.rect(m, y, cw, sumBoxH, 'D');
+
+    const itemW = cw / 4;
+    const sumItems = [
+        { label: 'NET WORTH', val: formatCurrency(netWorth.netWorth), isPos: netWorth.netWorth >= 0 },
+        { label: 'ANNUAL INCOME', val: formatCurrency(annualIncome), isPos: true },
+        { label: 'ANNUAL EXPENSES', val: formatCurrency(annualExpenses), isPos: false },
+        { label: 'NET CASH FLOW', val: `${formatCurrency(netMonthlySavings)}/mth`, isPos: netMonthlySavings >= 0 },
     ];
-    cards.forEach((card, i) => {
-        miniCard(doc, m + i * (cardW + 4), y, cardW, cardH, card.label, card.value, card.color as unknown as RGB);
-    });
-    y += cardH + 16;
 
-    // Executive overview note box
-    doc.setFillColor(241, 245, 249);
-    doc.roundedRect(m, y, cw, 36, 2, 2, 'F');
+    sumItems.forEach((item, i) => {
+        const itemX = m + i * itemW;
+        if (i > 0) {
+            doc.line(itemX, y, itemX, y + sumBoxH);
+        }
+        font(doc, 'bold', 7.5, C.muted);
+        doc.text(item.label, itemX + 4, y + 6);
+        font(doc, 'bold', 11, C.dark);
+        doc.text(item.val, itemX + 4, y + 13.5);
+    });
+
+    y += sumBoxH + 12;
+
+    // Purpose of Consultation
+    y = sectionHeader(doc, 'Purpose of Consultation & Financial Objectives', y, m, pw);
+
+    doc.setFillColor(C.light[0], C.light[1], C.light[2]);
+    doc.rect(m, y, cw, 26, 'F');
     doc.setFillColor(C.primary[0], C.primary[1], C.primary[2]);
-    doc.roundedRect(m, y, 3, 36, 1, 1, 'F');
-    font(doc, 'bold', 10, C.primary);
-    doc.text('Consultation Purpose & Objectives', m + 8, y + 8);
-    font(doc, 'normal', 9, C.body);
+    doc.rect(m, y, 2.5, 26, 'F');
+
+    font(doc, 'bold', 9, C.primary);
+    doc.text('Financial Consultation Scope', m + 6, y + 6);
+    font(doc, 'normal', 8.5, C.body);
     const overviewMsg = consultantNotes.overview.trim()
         ? consultantNotes.overview.trim()
-        : 'Comprehensive review of current balance sheet, protection coverage, retirement readiness, and CPF allocations to establish strategic financial goals.';
-    const ovLines = doc.splitTextToSize(overviewMsg, cw - 16);
-    doc.text(ovLines, m + 8, y + 16);
+        : 'Comprehensive review of current balance sheet, cash flow allocation, risk management protection coverage, and retirement readiness to establish strategic financial goals.';
+    const ovLines = doc.splitTextToSize(overviewMsg, cw - 12);
+    doc.text(ovLines, m + 6, y + 13);
+
+    y += 34;
+
+    // Compact Status Indicators
+    y = sectionHeader(doc, 'Advisory Status Snapshot', y, m, pw);
+    const statW = (cw - 8) / 3;
+
+    // Cash Flow Status
+    doc.setFillColor(netMonthlySavings >= 0 ? 240 : 254, netMonthlySavings >= 0 ? 253 : 242, netMonthlySavings >= 0 ? 244 : 242);
+    doc.rect(m, y, statW, 16, 'F');
+    font(doc, 'bold', 8, C.muted);
+    doc.text('CASH FLOW POSITION', m + 4, y + 5);
+    font(doc, 'bold', 9.5, (netMonthlySavings >= 0 ? C.green : C.red) as unknown as RGB);
+    doc.text(`${formatCurrency(netMonthlySavings)}/mth (${Math.round(cashFlow.surplusPercent)}%)`, m + 4, y + 11.5);
+
+    // Protection Status
+    const isProtShort = gaps.protectionGap > 0;
+    const protX = m + statW + 4;
+    doc.setFillColor(isProtShort ? 254 : 240, isProtShort ? 242 : 253, isProtShort ? 242 : 244);
+    doc.rect(protX, y, statW, 16, 'F');
+    font(doc, 'bold', 8, C.muted);
+    doc.text('PROTECTION GAP', protX + 4, y + 5);
+    font(doc, 'bold', 9.5, (isProtShort ? C.red : C.green) as unknown as RGB);
+    doc.text(isProtShort ? `Gap: ${formatCurrency(Math.round(gaps.protectionGap))}` : 'Fully Covered', protX + 4, y + 11.5);
+
+    // Retirement Status
+    const isRetShort = gaps.retirementGap > 0;
+    const retX = m + (statW + 4) * 2;
+    doc.setFillColor(isRetShort ? 254 : 240, isRetShort ? 242 : 253, isRetShort ? 242 : 244);
+    doc.rect(retX, y, statW, 16, 'F');
+    font(doc, 'bold', 8, C.muted);
+    doc.text('RETIREMENT SHORTFALL', retX + 4, y + 5);
+    font(doc, 'bold', 9.5, (isRetShort ? C.red : C.green) as unknown as RGB);
+    doc.text(isRetShort ? `Shortfall: ${formatCurrency(Math.round(gaps.retirementGap))}` : 'Target On Track', retX + 4, y + 11.5);
 
     // ═══════════════════════════════════════════════════════════════════════════
-    // PAGE 2: BALANCE SHEET & NET WORTH BREAKDOWN
+    // PAGE 2: BALANCE SHEET & NET WORTH
     // ═══════════════════════════════════════════════════════════════════════════
     doc.addPage();
     drawPageHeader(doc, client.name, dateStr, consultantName, pw, m);
-    y = 46;
+    y = 31;
 
-    y = sectionTitle(doc, 'NET WORTH & BALANCE SHEET', y, m, pw);
+    y = sectionHeader(doc, 'Net Worth Statement & Balance Sheet', y, m, pw);
 
-    const nwHalf = (cw - 8) / 2;
-    const nwLeftX = m;
-    const nwRightX = m + nwHalf + 8;
+    const halfW = (cw - 6) / 2;
+    const leftX = m;
+    const rightX = m + halfW + 6;
 
-    // Left: Assets
-    let nwLy = y;
-    const nwLxs = [nwLeftX + 3, nwLeftX + nwHalf - 3];
-    font(doc, 'bold', 10, C.accent);
-    doc.text('Assets (Current & Liquid)', nwLeftX, nwLy);
-    nwLy += 6;
-    nwLy = tRow(doc, ['Asset Category', 'Amount'], nwLxs, nwLy, true, false, nwLeftX, nwLeftX + nwHalf);
-    const nwAssetRows: [string, number][] = [
-        ['Savings (Cash)', snapshot.assets.cashSavings],
+    // Assets Table (Left)
+    let ly = y;
+    const lxs = [leftX + 3, leftX + halfW - 3];
+    font(doc, 'bold', 9, C.primary);
+    doc.text('Assets (Liquid & Investable)', leftX, ly);
+    ly += 5;
+    ly = tRow(doc, ['Asset Category', 'Amount (SGD)'], lxs, ly, true, false, leftX, leftX + halfW);
+
+    const assetRows: [string, number][] = [
+        ['Savings & Cash', snapshot.assets.cashSavings],
         ['Property Value', snapshot.assets.propertyValue],
         ['CPF (OA/SA/RA/MA)', snapshot.assets.cpfOA + snapshot.assets.cpfSA + snapshot.assets.cpfRA + snapshot.assets.cpfMA],
         ['SRS Account', snapshot.assets.srs],
+        ['Stocks & Equities', snapshot.assets.stock],
+        ['Unit Trusts', snapshot.assets.unitTrust],
+        ['Life Ins Cash Value', snapshot.assets.lifeInsuranceCashValue],
         ['Business Equity', snapshot.assets.business],
-        ['Unit Trust Portfolios', snapshot.assets.unitTrust],
-        ['Stock & Securities', snapshot.assets.stock],
-        ['Life Ins. Cash Value', snapshot.assets.lifeInsuranceCashValue],
         ['Others', snapshot.assets.others],
-    ].filter(([, v]) => (v as number) > 0) as [string, number][];
-    nwAssetRows.forEach(([label, val]) => {
-        nwLy = tRow(doc, [label, formatCurrency(val)], nwLxs, nwLy, false, false, nwLeftX, nwLeftX + nwHalf);
-    });
-    nwLy = tRow(doc, ['Total Assets', formatCurrency(totalAssets)], nwLxs, nwLy, false, true, nwLeftX, nwLeftX + nwHalf);
+    ].filter(([, val]) => Number(val) > 0) as [string, number][];
 
-    // Right: Liabilities
-    let nwRy = y;
-    const nwRxs = [nwRightX + 3, pw - m - 3];
-    font(doc, 'bold', 10, C.accent);
-    doc.text('Liabilities (Current & Mortgages)', nwRightX, nwRy);
-    nwRy += 6;
-    nwRy = tRow(doc, ['Liability Type', 'Amount'], nwRxs, nwRy, true, false, nwRightX, pw - m);
-    const nwLiabRows: [string, number][] = [
+    if (assetRows.length === 0) {
+        ly = tRow(doc, ['No assets recorded', '$0'], lxs, ly, false, false, leftX, leftX + halfW);
+    } else {
+        assetRows.forEach(([lbl, val]) => {
+            ly = tRow(doc, [lbl, formatCurrency(val)], lxs, ly, false, false, leftX, leftX + halfW);
+        });
+    }
+    ly = tRow(doc, ['Total Assets', formatCurrency(totalAssets)], lxs, ly, false, true, leftX, leftX + halfW);
+
+    // Liabilities Table (Right)
+    let ry = y;
+    const rxs2 = [rightX + 3, rightX + halfW - 3];
+    font(doc, 'bold', 9, C.primary);
+    doc.text('Liabilities & Outstanding Loans', rightX, ry);
+    ry += 5;
+    ry = tRow(doc, ['Liability Type', 'Amount (SGD)'], rxs2, ry, true, false, rightX, rightX + halfW);
+
+    const liabRows: [string, number][] = [
         ['Mortgage Loan', snapshot.liabilities.mortgage],
         ['Automobile Loan', snapshot.liabilities.automobileLoan],
         ['Education Loan', snapshot.liabilities.educationLoan],
         ['Credit Loan', snapshot.liabilities.creditLoan],
         ['Others', snapshot.liabilities.others],
-    ].filter(([, v]) => (v as number) > 0) as [string, number][];
-    if (nwLiabRows.length === 0) {
-        nwRy = tRow(doc, ['No liabilities recorded', '$0'], nwRxs, nwRy, false, false, nwRightX, pw - m);
+    ].filter(([, val]) => Number(val) > 0) as [string, number][];
+
+    if (liabRows.length === 0) {
+        ry = tRow(doc, ['No liabilities recorded', '$0'], rxs2, ry, false, false, rightX, rightX + halfW);
+    } else {
+        liabRows.forEach(([lbl, val]) => {
+            ry = tRow(doc, [lbl, formatCurrency(val)], rxs2, ry, false, false, rightX, rightX + halfW);
+        });
     }
-    nwLiabRows.forEach(([label, val]) => {
-        nwRy = tRow(doc, [label, formatCurrency(val)], nwRxs, nwRy, false, false, nwRightX, pw - m);
-    });
-    nwRy = tRow(doc, ['Total Liabilities', formatCurrency(totalDebt)], nwRxs, nwRy, false, true, nwRightX, pw - m);
+    ry = tRow(doc, ['Total Liabilities', formatCurrency(totalDebt)], rxs2, ry, false, true, rightX, rightX + halfW);
 
-    y = Math.max(nwLy, nwRy) + 12;
+    y = Math.max(ly, ry) + 12;
 
-    // Net worth callout
-    const nwPositive = netWorth.netWorth >= 0;
-    doc.setFillColor(nwPositive ? 240 : 254, nwPositive ? 253 : 242, nwPositive ? 244 : 242);
-    doc.roundedRect(m, y, cw, 22, 2, 2, 'F');
-    doc.setFillColor((nwPositive ? C.green : C.red)[0], (nwPositive ? C.green : C.red)[1], (nwPositive ? C.green : C.red)[2]);
-    doc.roundedRect(m, y, 3, 22, 1, 1, 'F');
-    font(doc, 'normal', 8, C.muted);
-    doc.text('NET WORTH POSITION (TOTAL ASSETS − TOTAL LIABILITIES)', m + 8, y + 7);
-    font(doc, 'bold', 14, (nwPositive ? C.green : C.red) as unknown as RGB);
-    doc.text(formatCurrency(netWorth.netWorth), m + 8, y + 16);
+    // Emphasized Summary Band
+    const isNetWorthPos = netWorth.netWorth >= 0;
+    doc.setFillColor(isNetWorthPos ? 240 : 254, isNetWorthPos ? 253 : 242, isNetWorthPos ? 244 : 242);
+    doc.rect(m, y, cw, 18, 'F');
+    doc.setFillColor((isNetWorthPos ? C.green : C.red)[0], (isNetWorthPos ? C.green : C.red)[1], (isNetWorthPos ? C.green : C.red)[2]);
+    doc.rect(m, y, 3, 18, 'F');
+
+    font(doc, 'bold', 8, C.muted);
+    doc.text('NET WORTH POSITION = TOTAL ASSETS − TOTAL LIABILITIES', m + 7, y + 6);
+    font(doc, 'bold', 12, (isNetWorthPos ? C.green : C.red) as unknown as RGB);
+    doc.text(`TOTAL ASSETS: ${formatCurrency(totalAssets)}   −   LIABILITIES: ${formatCurrency(totalDebt)}   =   NET WORTH: ${formatCurrency(netWorth.netWorth)}`, m + 7, y + 14);
 
     // ═══════════════════════════════════════════════════════════════════════════
     // PAGE 3: CASH FLOW & BUDGET ANALYSIS
     // ═══════════════════════════════════════════════════════════════════════════
     doc.addPage();
     drawPageHeader(doc, client.name, dateStr, consultantName, pw, m);
-    y = 46;
+    y = 31;
 
-    y = sectionTitle(doc, 'CASH FLOW & BUDGET ANALYSIS', y, m, pw);
+    y = sectionHeader(doc, 'Cash Flow & Budget Analysis', y, m, pw);
 
-    // Donut chart
-    const donutCx = m + 35;
-    const donutCy = y + 25;
-    const donutR = 22;
-    const donutInner = 13;
-    const savPct = Math.max(0, surplusPct);
-    const expPct = expensePct;
+    // Donut Chart + Category Breakdown
+    const chartX = m + 28;
+    const chartY = y + 20;
+    const outerR = 18;
+    const innerR = 11;
+    const savPct = Math.max(0, cashFlow.surplusPercent);
+    const expPct = annualIncome > 0 ? (annualExpenses / annualIncome) * 100 : 0;
 
-    drawDonut(doc, donutCx, donutCy, donutR, donutInner, [
-        { pct: expPct, color: C.amber as unknown as RGB, label: 'Expenses', value: formatCurrency(expenses) },
-        { pct: savPct, color: C.green as unknown as RGB, label: 'Surplus', value: formatCurrency(netSavings) },
+    drawDonut(doc, chartX, chartY, outerR, innerR, [
+        { pct: expPct, color: C.amber as unknown as RGB, label: 'Expenses', value: formatCurrency(annualExpenses) },
+        { pct: savPct, color: C.green as unknown as RGB, label: 'Surplus', value: formatCurrency(annualNetSavings) },
     ]);
 
-    font(doc, 'bold', 12, C.dark);
-    doc.text(`${Math.round(savPct)}%`, donutCx, donutCy + 1, { align: 'center' });
+    font(doc, 'bold', 10, C.dark);
+    doc.text(`${Math.round(savPct)}%`, chartX, chartY + 1, { align: 'center' });
     font(doc, 'normal', 7, C.muted);
-    doc.text('Surplus', donutCx, donutCy + 6, { align: 'center' });
+    doc.text('Surplus', chartX, chartY + 5, { align: 'center' });
 
-    const legendY = donutCy + donutR + 7;
+    // Legend under chart
+    const legY = chartY + outerR + 6;
     doc.setFillColor(C.green[0], C.green[1], C.green[2]);
-    doc.circle(m + 10, legendY - 1, 2, 'F');
+    doc.circle(m + 8, legY - 1, 1.5, 'F');
     font(doc, 'normal', 8, C.body);
-    doc.text(`Surplus ${Math.round(savPct)}%`, m + 14, legendY);
+    doc.text(`Surplus ${Math.round(savPct)}%`, m + 12, legY);
 
     doc.setFillColor(C.amber[0], C.amber[1], C.amber[2]);
-    doc.circle(m + 42, legendY - 1, 2, 'F');
+    doc.circle(m + 34, legY - 1, 1.5, 'F');
     font(doc, 'normal', 8, C.body);
-    doc.text(`Expenses ${Math.round(expPct)}%`, m + 46, legendY);
+    doc.text(`Expenses ${Math.round(expPct)}%`, m + 38, legY);
 
-    // Right side expense categories
-    const barX = m + 78;
-    const barW = cw - 82;
+    // Right Column: Top Monthly Expense Categories (Option A - Monthly figures)
+    const barX = m + 68;
+    const barW = cw - 70;
     let barY = y + 2;
 
-    font(doc, 'bold', 10, C.accent);
+    font(doc, 'bold', 9.5, C.primary);
     doc.text('Top Monthly Expense Categories', barX, barY);
-    barY += 8;
+    barY += 6;
 
-    const barColors = [C.orange, C.yellow, C.red, C.pink] as const;
-    const expenseItems = [
+    const categoryList = [
         { label: 'Liabilities', value: snapshot.expenses.liabilities },
         { label: 'Insurance', value: snapshot.expenses.insurancePremiums },
-        { label: 'CPF', value: snapshot.expenses.cpf },
-        { label: 'Debt Repay', value: snapshot.expenses.debtRepayment },
+        { label: 'CPF Contribution', value: snapshot.expenses.cpf },
+        { label: 'Debt Repayment', value: snapshot.expenses.debtRepayment },
         { label: 'Rental', value: snapshot.expenses.rental },
-        { label: 'Personal', value: snapshot.expenses.personal },
-        { label: 'Dependent', value: snapshot.expenses.dependent },
+        { label: 'Personal & Living', value: snapshot.expenses.personal },
+        { label: 'Dependant Support', value: snapshot.expenses.dependent },
         { label: 'Income Tax', value: snapshot.expenses.incomeTax },
         { label: 'Others', value: snapshot.expenses.others },
     ]
-        .filter((i) => i.value > 0)
+        .filter((c) => Number(c.value) > 0)
         .sort((a, b) => b.value - a.value)
-        .slice(0, 4)
-        .map((item, i) => ({ ...item, color: barColors[i] }));
+        .slice(0, 4);
 
-    expenseItems.forEach((item) => {
-        const pct = income > 0 ? (item.value / income) * 100 : 0;
-        font(doc, 'normal', 9, C.body);
-        doc.text(item.label, barX, barY + 2);
-        font(doc, 'normal', 9, C.dark);
-        doc.text(formatCurrency(item.value), barX + 28, barY + 2);
-        drawBar(doc, barX + 52, barY - 1, barW - 66, 5, pct, item.color as unknown as RGB);
-        font(doc, 'normal', 8, C.muted);
-        doc.text(`${Math.round(pct)}%`, pw - m, barY + 2, { align: 'right' });
-        barY += 10;
+    const barColors = [C.orange, C.amber, C.red, C.accent] as const;
+
+    categoryList.forEach((cat, idx) => {
+        const monthlyCatVal = Math.round(cat.value / 12);
+        const pctOfMonthlyIncome = monthlyIncome > 0 ? (monthlyCatVal / monthlyIncome) * 100 : 0;
+        font(doc, 'normal', 8.5, C.body);
+        doc.text(cat.label, barX, barY + 2);
+        font(doc, 'bold', 8.5, C.dark);
+        doc.text(`${formatCurrency(monthlyCatVal)}/mth`, barX + 32, barY + 2);
+
+        drawBar(doc, barX + 58, barY - 1, barW - 74, 4.5, pctOfMonthlyIncome, barColors[idx] as unknown as RGB);
+        font(doc, 'normal', 7.5, C.muted);
+        doc.text(`${Math.round(pctOfMonthlyIncome)}%`, pw - m, barY + 2, { align: 'right' });
+        barY += 9;
     });
 
-    y += 65;
+    y += 58;
 
-    // Cash flow summary table
-    const cfXs = [m + 3, pw - m - 3];
-    y = tRow(doc, ['Cash Flow Item', 'Monthly Amount'], cfXs, y, true, false, m, pw - m);
-    y = tRow(doc, ['Total Monthly Income', `${formatCurrency(Math.round(income / 12))}/mth`], cfXs, y, false, false, m, pw - m);
-    y = tRow(doc, ['Total Monthly Expenses', `${formatCurrency(Math.round(expenses / 12))}/mth`], cfXs, y, false, false, m, pw - m);
-    y = tRow(doc, ['Net Monthly Cash Flow', `${formatCurrency(Math.round(netSavings / 12))}/mth`], cfXs, y, false, true, m, pw - m);
+    // Monthly Cash Flow Table
+    const cfXs = [m + 4, pw - m - 4];
+    font(doc, 'bold', 9.5, C.primary);
+    doc.text('Monthly Cash Flow Summary', m, y);
+    y += 5;
+
+    y = tRow(doc, ['Cash Flow Component', 'Monthly Amount (SGD)'], cfXs, y, true, false, m, pw - m);
+    y = tRow(doc, ['Total Gross Monthly Income', `${formatCurrency(monthlyIncome)} / mth`], cfXs, y, false, false, m, pw - m);
+    y = tRow(doc, ['Total Monthly Expenses & Obligations', `${formatCurrency(monthlyExpenses)} / mth`], cfXs, y, false, false, m, pw - m);
+    y = tRow(doc, ['Net Monthly Cash Surplus', `${formatCurrency(netMonthlySavings)} / mth`], cfXs, y, false, true, m, pw - m);
+
+    y += 8;
+
+    // Financial Insight Box
+    doc.setFillColor(241, 245, 249);
+    doc.rect(m, y, cw, 15, 'F');
+    doc.setFillColor(C.primary[0], C.primary[1], C.primary[2]);
+    doc.rect(m, y, 2.5, 15, 'F');
+
+    font(doc, 'bold', 8.5, C.primary);
+    doc.text('Cash Flow Key Takeaway', m + 6, y + 5);
+    font(doc, 'normal', 8.5, C.body);
+    doc.text(`Monthly net surplus: ${formatCurrency(netMonthlySavings)}/mth (representing ${Math.round(cashFlow.surplusPercent)}% of total gross monthly income available for savings & investment).`, m + 6, y + 11);
 
     // ═══════════════════════════════════════════════════════════════════════════
-    // PAGE 4: PROTECTION & RISK MANAGEMENT
+    // PAGE 4: PROTECTION GAP & RISK MANAGEMENT
     // ═══════════════════════════════════════════════════════════════════════════
     doc.addPage();
     drawPageHeader(doc, client.name, dateStr, consultantName, pw, m);
-    y = 46;
+    y = 31;
 
-    y = sectionTitle(doc, 'PROTECTION & RISK MANAGEMENT', y, m, pw);
+    y = sectionHeader(doc, 'Protection Gap & Risk Management', y, m, pw);
 
-    const isProtShort = gaps.protectionGap > 0;
-    const protC = isProtShort ? C.red : C.green;
+    const isProtGap = gaps.protectionGap > 0;
+    doc.setFillColor(isProtGap ? 254 : 240, isProtGap ? 242 : 253, isProtGap ? 242 : 244);
+    doc.rect(m, y, cw, 15, 'F');
+    doc.setFillColor((isProtGap ? C.red : C.green)[0], (isProtGap ? C.red : C.green)[1], (isProtGap ? C.red : C.green)[2]);
+    doc.rect(m, y, 2.5, 15, 'F');
 
-    doc.setFillColor(isProtShort ? 254 : 240, isProtShort ? 242 : 253, isProtShort ? 242 : 244);
-    doc.roundedRect(m, y, cw, 16, 2, 2, 'F');
-    doc.setFillColor(protC[0], protC[1], protC[2]);
-    doc.roundedRect(m, y, 3, 16, 1, 1, 'F');
-    font(doc, 'normal', 8, C.muted);
-    doc.text('PROTECTION OVERALL STATUS', m + 8, y + 6);
-    font(doc, 'bold', 13, protC as unknown as RGB);
-    doc.text(`${isProtShort ? 'SHORTFALL' : 'SURPLUS'}: ${formatCurrency(Math.abs(gaps.protectionGap))}`, m + 8, y + 13);
-    y += 22;
+    font(doc, 'bold', 8, C.muted);
+    doc.text('OVERALL PROTECTION COVERAGE STATUS', m + 6, y + 5);
+    font(doc, 'bold', 11, (isProtGap ? C.red : C.green) as unknown as RGB);
+    doc.text(isProtGap ? `NET PROTECTION SHORTFALL: ${formatCurrency(Math.round(gaps.protectionGap))}` : 'PROTECTION COVERAGE IS FULLY SUFFICIENT', m + 6, y + 11.5);
 
-    // Protection breakdown table
+    y += 20;
+
+    // Protection Table
     const pb = gaps.protectionBreakdown;
-    const pxs = [m + 4, pw - m - 4];
-    y = tRow(doc, ['Protection Pillar', 'Coverage Amount'], pxs, y, true, false, m, pw - m);
-    y = tRow(doc, ['Death / Life Sum Assured', formatCurrency(Math.round(pb.deathSA))], pxs, y, false, false, m, pw - m);
-    y = tRow(doc, ['Total Permanent Disability (TPD)', formatCurrency(Math.round(pb.tpdSA))], pxs, y, false, false, m, pw - m);
-    y = tRow(doc, ['Critical Illness (CI)', formatCurrency(Math.round(pb.criticalIllnessSA))], pxs, y, false, false, m, pw - m);
-    y = tRow(doc, ['Personal Accident (PA)', formatCurrency(Math.round(pb.accidentalSA))], pxs, y, false, false, m, pw - m);
-    y = tRow(doc, ['Disability Income (Monthly)', formatCurrency(Math.round(pb.disabilityIncomeSA))], pxs, y, false, false, m, pw - m);
-    y = tRow(doc, ['Total Coverage Needed', formatCurrency(Math.round(pb.totalNeed))], pxs, y, false, true, m, pw - m);
-    y = tRow(doc, ['Current Insurance Coverage', formatCurrency(gaps.currentCoverage)], pxs, y, false, false, m, pw - m);
-    y = tRow(doc, [isProtShort ? 'Net Protection Shortfall' : 'Protection Surplus', formatCurrency(Math.abs(gaps.protectionGap))], pxs, y, false, true, m, pw - m);
+    const pxs = [m + 4, m + 70, m + 115, pw - m - 4];
+    font(doc, 'bold', 9.5, C.primary);
+    doc.text('5-Pillar Risk Protection Need vs. Current Coverage', m, y);
+    y += 5;
 
-    // Current Insurance Cards
-    y += 8;
-    font(doc, 'bold', 10, C.accent);
-    doc.text('Current Medical & Accident Policy Status', m, y);
-    y += 6;
+    y = tRow(doc, ['Protection Pillar', 'Required Need', 'Current Coverage', 'Net Gap / Status'], pxs, y, true, false, m, pw - m);
 
-    const hasHospital = snapshot.insurance.hospitalisationPlan || analysis.protection.hasISP === 'yes';
+    const deathGap = Math.max(0, pb.deathSA - gaps.currentCoverage);
+    y = tRow(doc, ['Life / Death Sum Assured', formatCurrency(Math.round(pb.deathSA)), formatCurrency(gaps.currentCoverage), deathGap > 0 ? formatCurrency(Math.round(deathGap)) : 'Sufficient'], pxs, y, false, false, m, pw - m);
+
+    const tpdGap = pb.tpdSA - (snapshot.insurance.tpdCoverage || 0);
+    y = tRow(doc, ['Total Permanent Disability (TPD)', formatCurrency(Math.round(pb.tpdSA)), formatCurrency(snapshot.insurance.tpdCoverage || 0), tpdGap > 0 ? formatCurrency(Math.round(tpdGap)) : 'Sufficient'], pxs, y, false, false, m, pw - m);
+
+    const ciGap = pb.criticalIllnessSA - (snapshot.insurance.criticalIllnessCoverage || 0);
+    y = tRow(doc, ['Critical Illness (CI)', formatCurrency(Math.round(pb.criticalIllnessSA)), formatCurrency(snapshot.insurance.criticalIllnessCoverage || 0), ciGap > 0 ? formatCurrency(Math.round(ciGap)) : 'Sufficient'], pxs, y, false, false, m, pw - m);
+
+    y = tRow(doc, ['Personal Accident (PA)', formatCurrency(Math.round(pb.accidentalSA)), 'As Policy', 'Review Coverage'], pxs, y, false, false, m, pw - m);
+
+    y = tRow(doc, ['Disability Income (Monthly)', `${formatCurrency(Math.round(pb.disabilityIncomeSA))}/mth`, 'As Policy', 'Review Coverage'], pxs, y, false, false, m, pw - m);
+
+    y = tRow(doc, ['Total Protection Need (Death SA)', formatCurrency(Math.round(pb.totalNeed)), formatCurrency(gaps.currentCoverage), isProtGap ? formatCurrency(Math.round(gaps.protectionGap)) : 'Sufficient'], pxs, y, false, true, m, pw - m);
+
+    y += 10;
+
+    // Medical & Accident Cards
+    font(doc, 'bold', 9.5, C.primary);
+    doc.text('Medical & Personal Accident Status', m, y);
+    y += 5;
+
+    const hasISP = snapshot.insurance.hospitalisationPlan || analysis.protection.hasISP === 'yes';
     const hasPA = analysis.protection.hasPA === 'yes';
 
-    const insW = (cw - 8) / 2;
-    // Hospital card
-    doc.setFillColor(hasHospital ? 240 : 254, hasHospital ? 253 : 242, hasHospital ? 244 : 242);
-    doc.roundedRect(m, y, insW, 18, 1.5, 1.5, 'F');
-    font(doc, 'normal', 8, C.muted);
-    doc.text('Integrated Shield Plan (Hospitalisation)', m + 4, y + 6);
-    font(doc, 'bold', 10, (hasHospital ? C.green : C.red) as unknown as RGB);
-    doc.text(hasHospital ? 'Covered' : 'Not Covered (Action Recommended)', m + 4, y + 14);
+    const cardW = (cw - 6) / 2;
 
-    // PA card
-    const paX = m + insW + 8;
+    // ISP Card
+    doc.setFillColor(hasISP ? 240 : 254, hasISP ? 253 : 242, hasISP ? 244 : 242);
+    doc.rect(m, y, cardW, 16, 'F');
+    font(doc, 'bold', 8, C.muted);
+    doc.text('INTEGRATED SHIELD PLAN (HOSPITALISATION)', m + 4, y + 5);
+    font(doc, 'bold', 9.5, (hasISP ? C.green : C.red) as unknown as RGB);
+    doc.text(hasISP ? 'Covered (ISP Active)' : 'Action Required (No ISP Recorded)', m + 4, y + 11.5);
+
+    // PA Card
+    const paX = m + cardW + 6;
     doc.setFillColor(hasPA ? 240 : 254, hasPA ? 253 : 242, hasPA ? 244 : 242);
-    doc.roundedRect(paX, y, insW, 18, 1.5, 1.5, 'F');
-    font(doc, 'normal', 8, C.muted);
-    doc.text('Personal Accident Coverage', paX + 4, y + 6);
-    font(doc, 'bold', 10, (hasPA ? C.green : C.amber) as unknown as RGB);
-    doc.text(hasPA ? 'Covered' : 'Not Covered', paX + 4, y + 14);
+    doc.rect(paX, y, cardW, 16, 'F');
+    font(doc, 'bold', 8, C.muted);
+    doc.text('PERSONAL ACCIDENT PLAN', paX + 4, y + 5);
+    font(doc, 'bold', 9.5, (hasPA ? C.green : C.amber) as unknown as RGB);
+    doc.text(hasPA ? 'Covered (PA Active)' : 'Action Recommended (No PA Recorded)', paX + 4, y + 11.5);
 
     // ═══════════════════════════════════════════════════════════════════════════
     // PAGE 5: RETIREMENT PLANNING & RECOMMENDATIONS
     // ═══════════════════════════════════════════════════════════════════════════
     doc.addPage();
     drawPageHeader(doc, client.name, dateStr, consultantName, pw, m);
-    y = 46;
+    y = 31;
 
-    y = sectionTitle(doc, 'RETIREMENT PLANNING & RECOMMENDATIONS', y, m, pw);
+    y = sectionHeader(doc, 'Retirement Planning & Recommendations', y, m, pw);
 
-    const isRetShort = gaps.retirementGap > 0;
-    const retC = isRetShort ? C.red : C.green;
+    const isRetGap = gaps.retirementGap > 0;
+    doc.setFillColor(isRetGap ? 254 : 240, isRetGap ? 253 : 242, isRetGap ? 242 : 244);
+    doc.rect(m, y, cw, 15, 'F');
+    doc.setFillColor((isRetGap ? C.red : C.green)[0], (isRetGap ? C.red : C.green)[1], (isRetGap ? C.red : C.green)[2]);
+    doc.rect(m, y, 2.5, 15, 'F');
 
-    // Status card
-    doc.setFillColor(isRetShort ? 254 : 240, isRetShort ? 242 : 253, isRetShort ? 242 : 244);
-    doc.roundedRect(m, y, cw, 16, 2, 2, 'F');
-    doc.setFillColor(retC[0], retC[1], retC[2]);
-    doc.roundedRect(m, y, 3, 16, 1, 1, 'F');
-    font(doc, 'normal', 8, C.muted);
-    doc.text('RETIREMENT READINESS STATUS', m + 8, y + 6);
-    font(doc, 'bold', 13, retC as unknown as RGB);
-    doc.text(`${isRetShort ? 'SHORTFALL' : 'SURPLUS'}: ${formatCurrency(Math.abs(gaps.retirementGap))}`, m + 8, y + 13);
-    y += 20;
+    font(doc, 'bold', 8, C.muted);
+    doc.text('RETIREMENT READINESS OVERVIEW', m + 6, y + 5);
+    font(doc, 'bold', 11, (isRetGap ? C.red : C.green) as unknown as RGB);
+    doc.text(isRetGap ? `RETIREMENT SHORTFALL: ${formatCurrency(Math.round(gaps.retirementGap))}` : 'RETIREMENT GOAL FULLY ON TRACK', m + 6, y + 11.5);
 
-    // Retirement calculations table
-    const rtxs = [m + 3, pw - m - 3];
-    y = tRow(doc, ['Retirement Metric / Component', 'Value'], rtxs, y, true, false, m, pw - m);
-    y = tRow(doc, ['Target Retirement Age', `${analysis.retirement.targetRetirementAge || 65} years old (${gaps.retirementBreakdown.yearsToRetirement} yrs left)`], rtxs, y, false, false, m, pw - m);
-    y = tRow(doc, ['Desired Monthly Income (PV)', formatCurrency(analysis.retirement.monthlyRetirementIncome)], rtxs, y, false, false, m, pw - m);
-    y = tRow(doc, ['Inflation-Adjusted Monthly Income (FV)', formatCurrency(Math.round(gaps.retirementBreakdown.monthlyIncomeAdjusted))], rtxs, y, false, false, m, pw - m);
-    y = tRow(doc, ['Total Retirement Amount Needed', formatCurrency(gaps.retirementBreakdown.totalCorpusNeeded)], rtxs, y, false, true, m, pw - m);
-    y = tRow(doc, ['Current Investable Assets', formatCurrency(gaps.currentInvestableAssets)], rtxs, y, false, false, m, pw - m);
-    y = tRow(doc, [isRetShort ? 'Retirement Shortfall' : 'Retirement Surplus', formatCurrency(Math.abs(gaps.retirementGap))], rtxs, y, false, true, m, pw - m);
+    y += 19;
+
+    // Retirement Table
+    const rxs5 = [m + 4, pw - m - 4];
+    font(doc, 'bold', 9.5, C.primary);
+    doc.text('Retirement Accumulation Breakdown', m, y);
+    y += 5;
+
+    y = tRow(doc, ['Retirement Metric / Component', 'Value'], rxs5, y, true, false, m, pw - m);
+    y = tRow(doc, ['Target Retirement Age', `${analysis.retirement.targetRetirementAge || 65} years old (${gaps.retirementBreakdown.yearsToRetirement} yrs remaining)`], rxs5, y, false, false, m, pw - m);
+    y = tRow(doc, ['Desired Monthly Income (Present Value)', formatCurrency(analysis.retirement.monthlyRetirementIncome)], rxs5, y, false, false, m, pw - m);
+    y = tRow(doc, ['Inflation-Adjusted Monthly Income (Future Value)', formatCurrency(Math.round(gaps.retirementBreakdown.monthlyIncomeAdjusted))], rxs5, y, false, false, m, pw - m);
+    y = tRow(doc, ['Total Retirement Amount Needed', formatCurrency(gaps.retirementBreakdown.totalCorpusNeeded)], rxs5, y, false, true, m, pw - m);
+    y = tRow(doc, ['Current Investable Assets & CPF', formatCurrency(gaps.currentInvestableAssets)], rxs5, y, false, false, m, pw - m);
+    y = tRow(doc, [isRetGap ? 'Net Retirement Shortfall' : 'Retirement Surplus', formatCurrency(Math.round(Math.abs(gaps.retirementGap)))], rxs5, y, false, true, m, pw - m);
 
     y += 8;
 
-    // CPF Retirement Readiness
+    // CPF Readiness
     const cpfStatus = calculateCPFRetirementStatus(snapshot);
-    font(doc, 'bold', 10, C.accent);
-    doc.text('CPF Retirement Readiness Benchmarks', m, y);
-    y += 6;
-    const cpfTier = cpfStatus.tier;
-    doc.setFillColor(241, 245, 249);
-    doc.roundedRect(m, y, cw, 14, 2, 2, 'F');
-    font(doc, 'normal', 9, C.body);
-    const totalCPF = snapshot.assets.cpfOA + snapshot.assets.cpfSA + snapshot.assets.cpfRA + snapshot.assets.cpfMA;
-    doc.text(`Total CPF Balances (OA+SA+RA+MA): ${formatCurrency(totalCPF)}  ·  Achieved Benchmark: `, m + 6, y + 9);
-    font(doc, 'bold', 9, (cpfTier !== 'Below BRS' ? C.green : C.amber) as unknown as RGB);
-    doc.text(cpfTier, m + 130, y + 9);
+    const cpfTotal = (snapshot.assets.cpfOA || 0) + (snapshot.assets.cpfSA || 0) + (snapshot.assets.cpfRA || 0) + (snapshot.assets.cpfMA || 0);
+    font(doc, 'bold', 9, C.body);
+    doc.text(`CPF Balances (OA+SA+RA+MA): ${formatCurrency(cpfTotal)}  ·  Achieved Tier: ${cpfStatus.tier}`, m, y);
 
-    y += 20;
+    y += 10;
 
-    // Recommended Monthly Savings Box
-    const roiScenariosArr = calculateRecommendedBudgetAtRates(
+    // PROMINENT RECOMMENDED MONTHLY SAVINGS CALLOUT BOX
+    doc.setFillColor(239, 246, 255);
+    doc.setDrawColor(C.primary[0], C.primary[1], C.primary[2]);
+    doc.setLineWidth(0.6);
+    doc.rect(m, y, cw, 20, 'FD');
+
+    font(doc, 'bold', 9, C.primary);
+    doc.text('RECOMMENDED MONTHLY SAVINGS (TARGET PLAN)', m + 6, y + 6);
+    font(doc, 'normal', 8.5, C.body);
+    doc.text(`Selected Target ROI: ${selectedRoi}%`, m + 6, y + 13);
+
+    font(doc, 'bold', 13, C.primary);
+    doc.text(`${formatCurrency(Math.round(selectedMonthlySavings))} / month`, pw - m - 6, y + 12, { align: 'right' });
+
+    y += 25;
+
+    // Scenario Comparison Table
+    font(doc, 'bold', 9.5, C.primary);
+    doc.text('Return Rate Scenario Comparison', m, y);
+    y += 5;
+
+    const roiScenarios = calculateRecommendedBudgetAtRates(
         Math.max(0, gaps.retirementGap),
         gaps.retirementBreakdown.yearsToRetirement,
         [0.05, 4, 8]
     );
-    const consAmt = roiScenariosArr[0]?.monthlyAmount || 0;
-    const modAmt = roiScenariosArr[1]?.monthlyAmount || 0;
-    const aggAmt = roiScenariosArr[2]?.monthlyAmount || 0;
 
-    doc.setFillColor(239, 246, 255);
-    doc.setDrawColor(C.primary[0], C.primary[1], C.primary[2]);
-    doc.setLineWidth(0.6);
-    doc.roundedRect(m, y, cw, 22, 2, 2, 'FD');
-    font(doc, 'bold', 10, C.primary);
-    doc.text('Recommended Monthly Savings to Close Gap', m + 6, y + 7);
-    font(doc, 'normal', 9, C.body);
-    doc.text(`Conservative (0.05%): ${formatCurrency(Math.round(consAmt))}/mth   ·   Moderate (4%): ${formatCurrency(Math.round(modAmt))}/mth   ·   Aggressive (8%): ${formatCurrency(Math.round(aggAmt))}/mth`, m + 6, y + 16);
+    const scXs = [m + 4, m + 65, pw - m - 4];
+    y = tRow(doc, ['Scenario Portfolio Strategy', 'Assumed Target ROI', 'Monthly Savings Required'], scXs, y, true, false, m, pw - m);
+    y = tRow(doc, ['Conservative Savings (Cash / Deposit)', '0.05% p.a.', `${formatCurrency(Math.round(roiScenarios[0].monthlyAmount))} / mth`], scXs, y, false, false, m, pw - m);
+    y = tRow(doc, ['Moderate Balanced Growth Portfolio', '4.00% p.a.', `${formatCurrency(Math.round(roiScenarios[1].monthlyAmount))} / mth`], scXs, y, false, false, m, pw - m);
+    y = tRow(doc, ['Aggressive Growth Portfolio', '8.00% p.a.', `${formatCurrency(Math.round(roiScenarios[2].monthlyAmount))} / mth`], scXs, y, false, false, m, pw - m);
 
-    y += 28;
+    y += 10;
 
-    // Advisor Notes & Action Items
-    if (consultantNotes.retirement || consultantNotes.action) {
-        font(doc, 'bold', 10, C.accent);
-        doc.text('Advisor Action Plan Notes', m, y);
-        y += 6;
-        font(doc, 'normal', 9, C.body);
-        const notesText = consultantNotes.action.trim() || consultantNotes.retirement.trim() || 'Review portfolio performance annually and adjust regular savings contributions.';
-        const nLines = doc.splitTextToSize(notesText, cw - 6);
-        doc.text(nLines, m + 3, y);
-        y += nLines.length * 5 + 8;
+    // Next Steps & Advisor Action Plan (Deterministic)
+    font(doc, 'bold', 9.5, C.primary);
+    doc.text('Next Steps & Advisor Action Plan', m, y);
+    y += 5;
+
+    const actions: string[] = [];
+    if (isRetGap) {
+        actions.push(`• Retirement Action: Set up a regular savings plan of ${formatCurrency(Math.round(selectedMonthlySavings))}/mth at ${selectedRoi}% ROI to close the ${formatCurrency(Math.round(gaps.retirementGap))} retirement shortfall.`);
+    } else {
+        actions.push('• Retirement Action: Maintain current asset allocation and review performance annually.');
     }
 
-    // Advisor Sign-off Block
-    font(doc, 'bold', 9, C.muted);
+    if (isProtGap) {
+        actions.push(`• Protection Action: Review insurance portfolio to address the ${formatCurrency(Math.round(gaps.protectionGap))} protection shortfall.`);
+    }
+
+    if (!hasISP) {
+        actions.push('• Hospitalisation Action: Evaluate Integrated Shield Plan (ISP) options for medical expense protection.');
+    }
+    if (!hasPA) {
+        actions.push('• Personal Accident Action: Consider Personal Accident (PA) policy for accidental medical coverage.');
+    }
+
+    if (consultantNotes.action.trim()) {
+        actions.push(`• Advisor Remark: ${consultantNotes.action.trim()}`);
+    }
+
+    doc.setFillColor(C.light[0], C.light[1], C.light[2]);
+    const actH = Math.max(18, actions.length * 5 + 4);
+    doc.rect(m, y, cw, actH, 'F');
+    font(doc, 'normal', 8, C.body);
+    let actY = y + 5;
+    actions.forEach((act) => {
+        doc.text(act, m + 4, actY);
+        actY += 5;
+    });
+
+    y += actH + 10;
+
+    // Signature Block
+    font(doc, 'bold', 8.5, C.muted);
     doc.text(`Prepared by: ${consultantName.trim() || 'Financial Advisor'}`, m, y);
-    doc.text(`One Affinity Advisory Platform  ·  Date: ${dateStr}`, pw - m, y, { align: 'right' });
+    doc.text(`One Affinity Advisory Workspace  ·  Date: ${dateStr}`, pw - m, y, { align: 'right' });
 
     // ═══════════════════════════════════════════════════════════════════════════
     // FOOTER on every page
@@ -586,10 +732,10 @@ export function generatePDFReport(
     const totalPages = doc.getNumberOfPages();
     for (let i = 1; i <= totalPages; i++) {
         doc.setPage(i);
-        const fY = ph - 10;
-        hr(doc, fY - 4, m, pw - m);
-        font(doc, 'normal', 8, C.muted);
-        doc.text('One Affinity Advisory Platform  ·  Confidential', m, fY);
+        const fY = ph - 8;
+        hr(doc, fY - 3, m, pw - m);
+        font(doc, 'normal', 7.5, C.muted);
+        doc.text('One Affinity Advisory Workspace  ·  Confidential Client Report', m, fY);
         const footerRight = consultantName.trim()
             ? `Advisor: ${consultantName.trim()}  ·  Page ${i} of ${totalPages}`
             : `Page ${i} of ${totalPages}`;

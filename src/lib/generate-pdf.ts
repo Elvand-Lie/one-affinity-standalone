@@ -446,9 +446,9 @@ export function generatePDFReport(
     doc.rect(m, y, 3, 18, 'F');
 
     font(doc, 'bold', 8, C.muted);
-    doc.text('NET WORTH POSITION = TOTAL ASSETS − TOTAL LIABILITIES', m + 7, y + 6);
+    doc.text('NET WORTH POSITION = TOTAL ASSETS - TOTAL LIABILITIES', m + 7, y + 6);
     font(doc, 'bold', 12, (isNetWorthPos ? C.green : C.red) as unknown as RGB);
-    doc.text(`TOTAL ASSETS: ${formatCurrency(totalAssets)}   −   LIABILITIES: ${formatCurrency(totalDebt)}   =   NET WORTH: ${formatCurrency(netWorth.netWorth)}`, m + 7, y + 14);
+    doc.text(`TOTAL ASSETS: ${formatCurrency(totalAssets)}   -   LIABILITIES: ${formatCurrency(totalDebt)}   =   NET WORTH: ${formatCurrency(netWorth.netWorth)}`, m + 7, y + 14);
 
     // ═══════════════════════════════════════════════════════════════════════════
     // PAGE 3: CASH FLOW & BUDGET ANALYSIS

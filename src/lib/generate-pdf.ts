@@ -36,6 +36,15 @@ const C = {
 type RGB = readonly [number, number, number];
 
 // ─── Helpers ────────────────────────────────────────────────────────────────
+function truncateText(doc: jsPDF, text: string, maxWidth: number): string {
+    if (doc.getTextWidth(text) <= maxWidth) return text;
+    let truncated = text;
+    while (truncated.length > 0 && doc.getTextWidth(truncated + '…') > maxWidth) {
+        truncated = truncated.slice(0, -1);
+    }
+    return truncated + '…';
+}
+
 function font(doc: jsPDF, style: 'normal' | 'bold', size: number, color: RGB) {
     doc.setFont('helvetica', style);
     doc.setFontSize(size);
@@ -161,8 +170,27 @@ function drawPageHeader(doc: jsPDF, clientName: string, dateStr: string, consult
     font(doc, 'bold', 12, C.primary);
     doc.text('Financial Consultation Report', pw - m, 12, { align: 'right' });
     font(doc, 'normal', 8, C.muted);
-    const advisorText = consultantName.trim() ? `Advisor: ${consultantName.trim()}` : 'Financial Advisor';
-    doc.text(`Prepared for ${clientName}  ·  ${dateStr}  ·  ${advisorText}  ·  Confidential`, pw - m, 17, { align: 'right' });
+
+    // Available width for header metadata line (max 110mm to avoid collision with logo on left)
+    const maxSubheaderWidth = 110;
+
+    let displayClient = clientName.trim();
+    if (displayClient.length > 28) {
+        displayClient = displayClient.substring(0, 25) + '…';
+    }
+    let displayAdvisor = consultantName.trim();
+    if (displayAdvisor.length > 25) {
+        displayAdvisor = displayAdvisor.substring(0, 22) + '…';
+    }
+    const advisorText = displayAdvisor ? `Advisor: ${displayAdvisor}` : 'Financial Advisor';
+    let metaText = `Prepared for ${displayClient}  ·  ${dateStr}  ·  ${advisorText}`;
+
+    font(doc, 'normal', 8, C.muted);
+    if (doc.getTextWidth(metaText) > maxSubheaderWidth) {
+        metaText = truncateText(doc, metaText, maxSubheaderWidth);
+    }
+
+    doc.text(metaText, pw - m, 17, { align: 'right' });
 
     // Thin bottom divider
     hr(doc, 23.5, m, pw - m);
@@ -224,12 +252,12 @@ export function generatePDFReport(
     font(doc, 'normal', 8, C.muted);
     doc.text('Client Name', col1X, y);
     font(doc, 'bold', 9.5, C.dark);
-    doc.text(client.name, col1X, y + 4.5);
+    doc.text(truncateText(doc, client.name, colW - 6), col1X, y + 4.5);
 
     font(doc, 'normal', 8, C.muted);
     doc.text('Phone Number', col2X, y);
     font(doc, 'bold', 9.5, C.dark);
-    doc.text(client.phone || 'N/A', col2X, y + 4.5);
+    doc.text(truncateText(doc, client.phone || 'N/A', colW - 6), col2X, y + 4.5);
 
     y += 11;
 
@@ -242,7 +270,8 @@ export function generatePDFReport(
     font(doc, 'normal', 8, C.muted);
     doc.text('Occupation & Employment', col2X, y);
     font(doc, 'bold', 9.5, C.dark);
-    doc.text(`${client.occupation || 'N/A'} (${client.employmentType || 'Employed'})`, col2X, y + 4.5);
+    const occStr = `${client.occupation || 'N/A'} (${client.employmentType || 'Employed'})`;
+    doc.text(truncateText(doc, occStr, colW - 6), col2X, y + 4.5);
 
     y += 11;
 
@@ -723,7 +752,8 @@ export function generatePDFReport(
 
     // Signature Block
     font(doc, 'bold', 8.5, C.muted);
-    doc.text(`Prepared by: ${consultantName.trim() || 'Financial Advisor'}`, m, y);
+    const displaySignatureAdvisor = truncateText(doc, consultantName.trim() || 'Financial Advisor', 90);
+    doc.text(`Prepared by: ${displaySignatureAdvisor}`, m, y);
     doc.text(`One Affinity Advisory Workspace  ·  Date: ${dateStr}`, pw - m, y, { align: 'right' });
 
     // ═══════════════════════════════════════════════════════════════════════════
@@ -736,8 +766,12 @@ export function generatePDFReport(
         hr(doc, fY - 3, m, pw - m);
         font(doc, 'normal', 7.5, C.muted);
         doc.text('One Affinity Advisory Workspace  ·  Confidential Client Report', m, fY);
-        const footerRight = consultantName.trim()
-            ? `Advisor: ${consultantName.trim()}  ·  Page ${i} of ${totalPages}`
+        let displayFooterAdvisor = consultantName.trim();
+        if (displayFooterAdvisor.length > 25) {
+            displayFooterAdvisor = displayFooterAdvisor.substring(0, 22) + '…';
+        }
+        const footerRight = displayFooterAdvisor
+            ? `Advisor: ${displayFooterAdvisor}  ·  Page ${i} of ${totalPages}`
             : `Page ${i} of ${totalPages}`;
         doc.text(footerRight, pw - m, fY, { align: 'right' });
     }
@@ -746,5 +780,6 @@ export function generatePDFReport(
     // SAVE
     const filename = `AP_Report_${client.name.replace(/\s+/g, '_')}_${new Date().toISOString().slice(0, 10)}.pdf`;
     const blob = doc.output('blob');
-    return { blob, filename };
+    const arrayBuffer = doc.output('arraybuffer');
+    return { blob, filename, arrayBuffer };
 }

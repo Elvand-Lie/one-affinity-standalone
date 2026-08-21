@@ -592,14 +592,16 @@ export default function ReportInputTab({
                         </div>
                     </div>
 
-                    <button
-                        type="button"
-                        onClick={() => toggleSection('retirement')}
-                        className="p-1.5 rounded-lg text-surface-400 hover:text-surface-700 hover:bg-surface-100 transition-all shrink-0 ml-3"
-                        aria-label={openSections.retirement ? 'Collapse section' : 'Expand section'}
-                    >
-                        {openSections.retirement ? <ChevronUp className="w-5 h-5" /> : <ChevronDown className="w-5 h-5" />}
-                    </button>
+                    <div className="flex items-center gap-3 shrink-0 ml-3" onClick={(e) => e.stopPropagation()}>
+                        <button
+                            type="button"
+                            onClick={() => toggleSection('retirement')}
+                            className="p-1.5 rounded-lg text-surface-400 hover:text-surface-700 hover:bg-surface-100 transition-all"
+                            aria-label={openSections.retirement ? 'Collapse section' : 'Expand section'}
+                        >
+                            {openSections.retirement ? <ChevronUp className="w-5 h-5" /> : <ChevronDown className="w-5 h-5" />}
+                        </button>
+                    </div>
                 </div>
 
                 {openSections.retirement && (
@@ -710,14 +712,16 @@ export default function ReportInputTab({
                         </div>
                     </div>
 
-                    <button
-                        type="button"
-                        onClick={() => toggleSection('protection')}
-                        className="p-1.5 rounded-lg text-surface-400 hover:text-surface-700 hover:bg-surface-100 transition-all shrink-0 ml-3"
-                        aria-label={openSections.protection ? 'Collapse section' : 'Expand section'}
-                    >
-                        {openSections.protection ? <ChevronUp className="w-5 h-5" /> : <ChevronDown className="w-5 h-5" />}
-                    </button>
+                    <div className="flex items-center gap-3 shrink-0 ml-3" onClick={(e) => e.stopPropagation()}>
+                        <button
+                            type="button"
+                            onClick={() => toggleSection('protection')}
+                            className="p-1.5 rounded-lg text-surface-400 hover:text-surface-700 hover:bg-surface-100 transition-all"
+                            aria-label={openSections.protection ? 'Collapse section' : 'Expand section'}
+                        >
+                            {openSections.protection ? <ChevronUp className="w-5 h-5" /> : <ChevronDown className="w-5 h-5" />}
+                        </button>
+                    </div>
                 </div>
 
                 {openSections.protection && (
@@ -866,14 +870,16 @@ export default function ReportInputTab({
                         </div>
                     </div>
 
-                    <button
-                        type="button"
-                        onClick={() => toggleSection('currentplans')}
-                        className="p-1.5 rounded-lg text-surface-400 hover:text-surface-700 hover:bg-surface-100 transition-all shrink-0 ml-3"
-                        aria-label={openSections.currentplans ? 'Collapse section' : 'Expand section'}
-                    >
-                        {openSections.currentplans ? <ChevronUp className="w-5 h-5" /> : <ChevronDown className="w-5 h-5" />}
-                    </button>
+                    <div className="flex items-center gap-3 shrink-0 ml-3" onClick={(e) => e.stopPropagation()}>
+                        <button
+                            type="button"
+                            onClick={() => toggleSection('currentplans')}
+                            className="p-1.5 rounded-lg text-surface-400 hover:text-surface-700 hover:bg-surface-100 transition-all"
+                            aria-label={openSections.currentplans ? 'Collapse section' : 'Expand section'}
+                        >
+                            {openSections.currentplans ? <ChevronUp className="w-5 h-5" /> : <ChevronDown className="w-5 h-5" />}
+                        </button>
+                    </div>
                 </div>
 
                 {openSections.currentplans && (
@@ -906,14 +912,16 @@ export default function ReportInputTab({
                         </div>
                     </div>
 
-                    <button
-                        type="button"
-                        onClick={() => toggleSection('notes')}
-                        className="p-1.5 rounded-lg text-surface-400 hover:text-surface-700 hover:bg-surface-100 transition-all shrink-0 ml-3"
-                        aria-label={openSections.notes ? 'Collapse section' : 'Expand section'}
-                    >
-                        {openSections.notes ? <ChevronUp className="w-5 h-5" /> : <ChevronDown className="w-5 h-5" />}
-                    </button>
+                    <div className="flex items-center gap-3 shrink-0 ml-3" onClick={(e) => e.stopPropagation()}>
+                        <button
+                            type="button"
+                            onClick={() => toggleSection('notes')}
+                            className="p-1.5 rounded-lg text-surface-400 hover:text-surface-700 hover:bg-surface-100 transition-all"
+                            aria-label={openSections.notes ? 'Collapse section' : 'Expand section'}
+                        >
+                            {openSections.notes ? <ChevronUp className="w-5 h-5" /> : <ChevronDown className="w-5 h-5" />}
+                        </button>
+                    </div>
                 </div>
 
                 {openSections.notes && (

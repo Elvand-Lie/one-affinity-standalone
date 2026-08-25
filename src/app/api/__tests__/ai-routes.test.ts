@@ -5,9 +5,6 @@ import { createClient } from '@/lib/supabase/server';
 import { POST as landingChat } from '@/app/api/landing-chat/route';
 import { POST as sopChat } from '@/app/api/sop-chat/route';
 import { POST as generateFollowup } from '@/app/api/generate-followup/route';
-import { POST as sendOtp } from '@/app/api/send-otp/route';
-import { POST as signup } from '@/app/api/signup/route';
-import { createOtpHash, createOtpToken } from '@/lib/otp';
 
 jest.mock('@/lib/supabase/server', () => ({ createClient: jest.fn() }));
 
@@ -84,14 +81,12 @@ beforeEach(() => {
         GROQ_MODEL: 'openai/gpt-oss-120b',
         NEXT_PUBLIC_SUPABASE_URL: 'https://staging-project.supabase.co',
         SUPABASE_SERVICE_ROLE_KEY: 'test-service-key',
-        OTP_SIGNING_SECRET: 'test-otp-secret-long-enough-for-sha256-verification',
     };
     mockFetch.mockReset();
     global.fetch = mockFetch as unknown as typeof fetch;
     mockCreateClient.mockReset();
     authenticate();
 });
-
 afterAll(() => {
     process.env = originalEnv;
     global.fetch = originalFetch;
@@ -314,219 +309,5 @@ ${'• Additional detailed notes on compliance and record keeping retention for 
         expect(userPrompt).toContain('$400,382');
         expect(userPrompt).not.toContain('400382.48871850665');
         expect(systemPrompt).toContain('All currency figures must be referenced strictly as rounded whole amounts');
-    });
-});
-
-describe('Brevo staging safety', () => {
-    it('uses sandbox drop mode and the configured sender', async () => {
-        process.env.SUPABASE_SERVICE_ROLE_KEY = 'test-service-key';
-        process.env.NEXT_PUBLIC_SUPABASE_URL = 'https://staging-project.supabase.co';
-        process.env.BREVO_API_KEY = 'test-brevo-key';
-        process.env.BREVO_SENDER_EMAIL = 'verified-sender@example.test';
-        process.env.BREVO_SANDBOX = 'true';
-        allowRateLimit();
-        // Lookup unconfirmed user
-        mockFetch.mockResolvedValueOnce({
-            ok: true,
-            json: async () => ({ users: [{ id: 'user-1', email: 'staging-recipient@example.test', email_confirmed_at: null }] }),
-        } as Response);
-        // Brevo send
-        mockFetch.mockResolvedValueOnce({ ok: true } as Response);
-
-        const response = await sendOtp(request({ email: 'staging-recipient@example.test' }));
-
-        expect(response.status).toBe(200);
-        const body = requestBodyFor('api.brevo.com');
-        expect(body.sender.email).toBe('verified-sender@example.test');
-        expect(body.headers).toEqual({ 'X-Sib-Sandbox': 'drop' });
-    });
-});
-
-describe('signup and OTP account lifecycle', () => {
-    it('validates signup input format before processing', async () => {
-        allowRateLimit();
-
-        const response = await signup(request({ email: 'invalid', password: 'short' }));
-
-        expect(response.status).toBe(400);
-        expect(mockFetch).toHaveBeenCalledTimes(1);
-    });
-
-    it('creates a fresh signup through the server-only admin API', async () => {
-        allowRateLimit();
-        // List users: empty
-        mockFetch.mockResolvedValueOnce({
-            ok: true,
-            json: async () => ({ users: [] }),
-        } as Response);
-        // Admin create user
-        mockFetch.mockResolvedValueOnce({
-            ok: true,
-            json: async () => ({ id: 'new-staging-user' }),
-        } as Response);
-
-        const response = await signup(request({
-            email: '  Staging.User@Example.Test ',
-            password: 'staging-password',
-        }));
-
-        expect(response.status).toBe(200);
-        const body = requestBodyFor('/auth/v1/admin/users');
-        expect(body).toMatchObject({
-            email: 'staging.user@example.test',
-            password: 'staging-password',
-            email_confirm: false,
-        });
-    });
-
-    it('rejects confirmed duplicate signup with HTTP 409', async () => {
-        allowRateLimit();
-        // List users: finds existing confirmed user
-        mockFetch.mockResolvedValueOnce({
-            ok: true,
-            json: async () => ({
-                users: [{
-                    id: 'confirmed-user-id',
-                    email: 'confirmed@example.com',
-                    email_confirmed_at: '2026-08-01T00:00:00Z',
-                }],
-            }),
-        } as Response);
-
-        const response = await signup(request({
-            email: 'confirmed@example.com',
-            password: 'new-password-1234',
-        }));
-
-        expect(response.status).toBe(409);
-        const json = await response.json();
-        expect(json.error).toBe('Account already exists. Please sign in.');
-    });
-
-    it('resumes verification for unconfirmed duplicate signup without creating duplicates', async () => {
-        allowRateLimit();
-        // List users: finds existing unconfirmed user
-        mockFetch.mockResolvedValueOnce({
-            ok: true,
-            json: async () => ({
-                users: [{
-                    id: 'unconfirmed-user-id',
-                    email: 'unconfirmed@example.com',
-                    email_confirmed_at: null,
-                }],
-            }),
-        } as Response);
-        // PUT to update password
-        mockFetch.mockResolvedValueOnce({
-            ok: true,
-            json: async () => ({ id: 'unconfirmed-user-id' }),
-        } as Response);
-
-        const response = await signup(request({
-            email: 'unconfirmed@example.com',
-            password: 'updated-password-1234',
-        }));
-
-        expect(response.status).toBe(200);
-        const json = await response.json();
-        expect(json).toMatchObject({
-            success: true,
-            unconfirmed: true,
-        });
-        // Verified that PUT /auth/v1/admin/users/unconfirmed-user-id was called with new password
-        const putCall = mockFetch.mock.calls.find(([url, opts]) =>
-            String(url).endsWith('/auth/v1/admin/users/unconfirmed-user-id') && (opts as RequestInit)?.method === 'PUT'
-        );
-        expect(putCall).toBeDefined();
-    });
-
-    it('resends OTP to an unconfirmed account', async () => {
-        allowRateLimit();
-        process.env.BREVO_API_KEY = 'test-brevo-key';
-        process.env.BREVO_SENDER_EMAIL = 'verified@example.com';
-        // Check user is unconfirmed
-        mockFetch.mockResolvedValueOnce({
-            ok: true,
-            json: async () => ({
-                users: [{ id: 'user-123', email: 'unconfirmed@example.com', email_confirmed_at: null }],
-            }),
-        } as Response);
-        // Brevo email send
-        mockFetch.mockResolvedValueOnce({ ok: true } as Response);
-
-        const response = await sendOtp(request({ email: 'unconfirmed@example.com' }));
-
-        expect(response.status).toBe(200);
-        expect(response.cookies.get('affinity-otp')).toBeDefined();
-    });
-
-    it('rejects sending OTP to an already confirmed account', async () => {
-        allowRateLimit();
-        mockFetch.mockResolvedValueOnce({
-            ok: true,
-            json: async () => ({
-                users: [{ id: 'user-123', email: 'already-done@example.com', email_confirmed_at: '2026-08-01T00:00:00Z' }],
-            }),
-        } as Response);
-
-        const response = await sendOtp(request({ email: 'already-done@example.com' }));
-
-        expect(response.status).toBe(400);
-        const json = await response.json();
-        expect(json.error).toBe('Account is already verified. Please sign in.');
-    });
-
-    it('confirms the user upon receiving a correct OTP with valid cookie', async () => {
-        const email = 'staging.user@example.test';
-        const code = '123456';
-        const secret = process.env.OTP_SIGNING_SECRET!;
-        const token = createOtpToken({
-            email,
-            codeHash: createOtpHash(email, code, secret),
-            timestamp: Date.now(),
-        }, secret);
-
-        allowRateLimit();
-        mockFetch
-            .mockResolvedValueOnce({
-                ok: true,
-                json: async () => ({ users: [{ id: 'staging-user-id', email, email_confirmed_at: null }] }),
-            } as Response)
-            .mockResolvedValueOnce({ ok: true } as Response);
-
-        const response = await sendOtp(request({ email, otp: code }, undefined, token));
-
-        expect(response.status).toBe(200);
-        expect(mockFetch.mock.calls.some(([url]) => String(url).endsWith('/auth/v1/admin/users/staging-user-id'))).toBe(true);
-    });
-
-    it('rejects wrong OTP with HTTP 400', async () => {
-        const email = 'staging.user@example.test';
-        const code = '123456';
-        const secret = process.env.OTP_SIGNING_SECRET!;
-        const token = createOtpToken({
-            email,
-            codeHash: createOtpHash(email, code, secret),
-            timestamp: Date.now(),
-        }, secret);
-
-        allowRateLimit();
-
-        const response = await sendOtp(request({ email, otp: '999999' }, undefined, token));
-
-        expect(response.status).toBe(400);
-        const json = await response.json();
-        expect(json.error).toBe('Invalid code. Please try again.');
-    });
-
-    it('rejects tampered or forged OTP cookie', async () => {
-        const email = 'staging.user@example.test';
-        allowRateLimit();
-
-        const response = await sendOtp(request({ email, otp: '123456' }, undefined, 'forged-cookie-token'));
-
-        expect(response.status).toBe(400);
-        const json = await response.json();
-        expect(json.error).toBe('No OTP sent. Please request a new code.');
     });
 });

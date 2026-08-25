@@ -1,28 +1,15 @@
 'use client';
 
-import { useState, Suspense } from 'react';
+import { useState } from 'react';
 import { createBrowserClient } from '@/lib/supabase/client';
-import { useRouter, useSearchParams } from 'next/navigation';
-import { Mail, Lock, LogIn, AlertCircle, Loader2, CheckCircle, Eye, EyeOff } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { Mail, Lock, LogIn, AlertCircle, Loader2, Eye, EyeOff } from 'lucide-react';
 
 export default function LoginPage() {
-    return (
-        <Suspense fallback={
-            <div className="min-h-screen bg-gradient-to-br from-surface-50 via-primary-50/30 to-surface-100 flex items-center justify-center p-4">
-                <Loader2 className="w-6 h-6 text-surface-400 animate-spin" />
-            </div>
-        }>
-            <LoginForm />
-        </Suspense>
-    );
-}
-
-function LoginForm() {
     const router = useRouter();
-    const searchParams = useSearchParams();
     const supabase = createBrowserClient();
 
-    const [email, setEmail] = useState(() => searchParams.get('email') || '');
+    const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [confirmPassword, setConfirmPassword] = useState('');
     const [showPassword, setShowPassword] = useState(false);
@@ -30,11 +17,9 @@ function LoginForm() {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
     const [mode, setMode] = useState<'login' | 'signup' | 'reset'>('login');
-    const [message, setMessage] = useState(() =>
-        searchParams.get('verified') === 'true'
-            ? 'Email verified successfully! Please sign in with your credentials.'
-            : ''
-    );
+    const [message, setMessage] = useState('');
+    const callbackUrl = (next: string) =>
+        `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`;
 
     const handleResetRequest = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -42,13 +27,16 @@ function LoginForm() {
         setError('');
         setMessage('');
 
-        const { error } = await supabase.auth.resetPasswordForEmail(email, {
-            redirectTo: `${window.location.origin}/auth/callback?next=/reset-password`,
+        const normalizedEmail = email.trim().toLowerCase();
+        const { error } = await supabase.auth.resetPasswordForEmail(normalizedEmail, {
+            redirectTo: callbackUrl('/reset-password'),
         });
 
         setLoading(false);
         if (error) {
-            setError(error.message);
+            setError(error.message && error.message !== '{}'
+                ? error.message
+                : 'Unable to send the reset email. Please try again.');
         } else {
             setMessage('If an account exists for that email, a password reset link has been sent.');
         }
@@ -60,28 +48,29 @@ function LoginForm() {
         setError('');
         setMessage('');
 
-        const { error } = await supabase.auth.signInWithPassword({ email, password });
+        const normalizedEmail = email.trim().toLowerCase();
+        const { error } = await supabase.auth.signInWithPassword({ email: normalizedEmail, password });
 
         if (error) {
-            const errLower = error.message?.toLowerCase() || '';
-            if (errLower.includes('email not confirmed') || errLower.includes('not confirmed')) {
-                // Unconfirmed user attempting to log in -> send OTP and redirect to /verify
-                sessionStorage.setItem('signup_password', password);
-                router.push(`/verify?email=${encodeURIComponent(email)}`);
+            if (error.code === 'email_not_confirmed') {
+                const { error: resendError } = await supabase.auth.resend({
+                    type: 'signup',
+                    email: normalizedEmail,
+                    options: { emailRedirectTo: callbackUrl('/dashboard') },
+                });
+
+                if (resendError) {
+                    setError(`Email not confirmed. ${resendError.message}`);
+                    setLoading(false);
+                    return;
+                }
+
+                router.push(`/verify?email=${encodeURIComponent(normalizedEmail)}`);
                 return;
             }
             setError(error.message);
             setLoading(false);
         } else {
-            // Check if email is verified
-            const { data: { user } } = await supabase.auth.getUser();
-            if (user && !user.email_confirmed_at) {
-                await supabase.auth.signOut();
-                // Send OTP and redirect to verify
-                sessionStorage.setItem('signup_password', password);
-                router.push(`/verify?email=${encodeURIComponent(email)}`);
-                return;
-            }
             router.push('/dashboard');
             router.refresh();
         }
@@ -99,34 +88,22 @@ function LoginForm() {
             return;
         }
 
-        const res = await fetch('/api/signup', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ email, password }),
+        const normalizedEmail = email.trim().toLowerCase();
+        const { data, error } = await supabase.auth.signUp({
+            email: normalizedEmail,
+            password,
+            options: { emailRedirectTo: callbackUrl('/dashboard') },
         });
 
-        const data = await res.json();
-
-        if (!res.ok) {
-            setError(data.error || 'Signup failed');
+        if (error) {
+            setError(error.message);
             setLoading(false);
+        } else if (data.session) {
+            router.push('/dashboard');
+            router.refresh();
         } else {
-            // Save password for auto-login after OTP verify
-            sessionStorage.setItem('signup_password', password);
-            router.push(`/verify?email=${encodeURIComponent(email)}`);
+            router.push(`/verify?email=${encodeURIComponent(normalizedEmail)}`);
         }
-    };
-
-    const handleResendToVerify = (e: React.MouseEvent) => {
-        e.preventDefault();
-        if (!email) {
-            setError('Please enter your email address first.');
-            return;
-        }
-        if (password) {
-            sessionStorage.setItem('signup_password', password);
-        }
-        router.push(`/verify?email=${encodeURIComponent(email)}`);
     };
 
     return (
@@ -154,26 +131,15 @@ function LoginForm() {
                     </p>
 
                     {error && (
-                        <div className="flex flex-col gap-1 p-3 rounded-xl bg-red-50 border border-red-100 text-red-600 text-sm mb-4">
-                            <div className="flex items-center gap-2">
-                                <AlertCircle className="w-4 h-4 flex-shrink-0" />
-                                <span>{error}</span>
-                            </div>
-                            {mode === 'login' && (
-                                <button
-                                    type="button"
-                                    onClick={handleResendToVerify}
-                                    className="text-xs text-primary-600 hover:text-primary-800 font-semibold underline text-left mt-1 ml-6 cursor-pointer"
-                                >
-                                    Haven&apos;t verified your email yet? Enter verification code →
-                                </button>
-                            )}
+                        <div className="flex items-center gap-2 p-3 rounded-xl bg-red-50 border border-red-100 text-red-600 text-sm mb-4">
+                            <AlertCircle className="w-4 h-4 flex-shrink-0" />
+                            {error}
                         </div>
                     )}
 
                     {message && (
                         <div className="flex items-center gap-2 p-3 rounded-xl bg-emerald-50 border border-emerald-100 text-emerald-600 text-sm mb-4">
-                            <CheckCircle className="w-4 h-4 flex-shrink-0" />
+                            <Mail className="w-4 h-4 flex-shrink-0" />
                             {message}
                         </div>
                     )}
@@ -223,14 +189,7 @@ function LoginForm() {
                                 </button>
                             </div>
                             {mode === 'login' && (
-                                <div className="flex justify-between items-center mt-1.5">
-                                    <button
-                                        type="button"
-                                        onClick={handleResendToVerify}
-                                        className="text-xs text-surface-400 hover:text-surface-600 transition-colors cursor-pointer"
-                                    >
-                                        Verify email code
-                                    </button>
+                                <div className="flex justify-end mt-1.5">
                                     <button
                                         type="button"
                                         onClick={() => { setMode('reset'); setError(''); setMessage(''); }}
